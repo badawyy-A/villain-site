@@ -655,8 +655,9 @@ img {
 }
 
 /* ---------- Painting on the back wall ----------
-   Hangs on the same wall as the line behind the stand, so it is softened by the
-   same lens blur and lit by the same warm light from above (overlays sit on top).
+   No CSS filter at all: phone browsers draw filtered images at low resolution,
+   which made it look blurred. Its shadow on the wall is a box-shadow instead (the
+   frame is a rectangle), and the warm light reaches it through the overlays on top.
    Its height is tied to the stand so it keeps its real-world scale. */
 .room__painting {
   position: absolute;
@@ -665,9 +666,9 @@ img {
   left: calc(25% - var(--sw) * 0.25 - var(--sw) * 0.224);
   top: calc(var(--horizon) - var(--sw) * 0.14 - var(--sw) * 0.6);
   width: auto;
-  filter: blur(0.25px) sepia(0.1) brightness(0.97)
-    drop-shadow(0 calc(var(--sw) * 0.022) calc(var(--sw) * 0.022) rgba(60, 38, 12, 0.38))
-    drop-shadow(0 2px 2px rgba(40, 24, 6, 0.3));
+  box-shadow:
+    0 calc(var(--sw) * 0.022) calc(var(--sw) * 0.04) rgba(60, 38, 12, 0.38),
+    0 2px 3px rgba(40, 24, 6, 0.3);
 }
 
 /* Phones: the stand fills the width, so the painting hangs smaller,
