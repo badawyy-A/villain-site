@@ -1,0 +1,758 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+
+/*
+  A completely white room, lit by warm yellow light from above.
+  The product stands on a round white floor stand. Switching products is instant.
+*/
+
+:root {
+  --ink: #171512;
+  --muted: rgba(23, 21, 18, 0.5);
+  --warm: 255, 196, 92; /* lamp colour, used as rgba(var(--warm), a) */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #f6f2ea;
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  user-select: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.page {
+  position: relative;
+  height: 100svh;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 clamp(18px, 3vw, 48px);
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.header__villain {
+  height: 34px;
+  width: auto;
+}
+
+.header__stock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 22px;
+  border-left: 1px solid rgba(23, 21, 18, 0.18);
+}
+
+.header__stock img {
+  height: 18px;
+  width: auto;
+}
+
+.header__contact {
+  display: flex;
+  gap: 32px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  --tx: 0;
+  --ty: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- The white room ---------- */
+
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* The photo is scaled so it always covers the screen and its wall-floor line
+   (60.3% down the image) lands exactly at --horizon, right behind the stand */
+.room__photo {
+  --rh: max(calc(var(--horizon) / 0.603), calc((100svh - var(--horizon)) / 0.397), calc(100vw * 1262 / 1672));
+  position: absolute;
+  left: 50%;
+  top: calc(var(--horizon) - var(--rh) * 0.603);
+  height: var(--rh);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+/* ---------- The lamp and its light ----------
+   One bare Edison bulb hangs above the product and is the only light in the room.
+   Everything is measured from the bulb centre (--bulb-y) so wall, floor,
+   stand and product all fall off from the same point. */
+
+/* Layout, all measured from the stand:
+   --sw  stand width (fits both screen width and height)
+   --pb  gap between the stand's base and the bottom of the screen
+   The product stands 0.30 x sw above the stand's base; the tallest product is 0.40 x sw,
+   so the bulb hangs just above it (0.80 x sw), close to the product. */
+.stage {
+  --sw: min(34vw, 70svh, 700px);
+  --pb: 9svh;
+  --lamp-w: calc(var(--sw) * 0.11); /* the glass bulb is ~95% of this */
+  --bulb-y: calc(100svh - var(--pb) - var(--sw) * 1.1 - var(--lamp-w) * 0.475); /* bulb centre, from the top */
+  /* Close-up camera, like a product photo: the wall-floor line sits right behind the stand,
+     just above its top surface (as in the reference photo) */
+  --horizon: calc(100svh - var(--pb) - var(--sw) * 0.34);
+  /* the warm light now comes from just above the top of the screen (no visible lamp) */
+  --bulb: 50% -6svh;
+}
+
+/* The rest of the room gets darker the farther it is from the bulb */
+.falloff {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--bulb),
+    rgba(120, 78, 24, 0) 0,
+    rgba(120, 78, 24, 0.1) 16vmax,
+    rgba(104, 66, 20, 0.36) 36vmax,
+    rgba(80, 50, 16, 0.58) 56vmax,
+    rgba(52, 32, 10, 0.72) 85vmax
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Warm colour the bulb throws on the walls and floor (stronger near the bulb) */
+.tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--bulb), rgba(255, 170, 60, 0.5) 0, rgba(255, 180, 80, 0.3) 20vmax, rgba(255, 190, 100, 0.12) 42vmax, transparent 70vmax);
+  mix-blend-mode: multiply;
+}
+
+/* Bounce light: where the bulb lights the wall right behind it */
+.bounce {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--bulb), rgba(255, 226, 170, 0.42) 0, rgba(255, 214, 150, 0.3) 16vmax, rgba(255, 200, 120, 0.12) 32vmax, transparent 50vmax),
+    radial-gradient(34vmax 10vmax at 50% calc(100% - var(--pb) - 1vmax), rgba(255, 210, 140, 0.4), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.lamp {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--bulb-y) - var(--lamp-w) * 6.142); /* bulb centre sits 92.3% down a 208x1384 image */
+  width: var(--lamp-w);
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.lamp__img {
+  width: 100%;
+  height: auto;
+  clip-path: inset(75.5% 0 0 0);
+  filter: brightness(1.08) saturate(1.1);
+}
+
+/* Glow spilling out of the glass: hot core, orange halo, then a wide soft bloom */
+.lamp__bloom {
+  position: absolute;
+  left: 50%;
+  top: 92.3%;
+  width: calc(var(--lamp-w) * 11);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 235, 1) 0,
+    rgba(255, 236, 170, 0.95) 7%,
+    rgba(255, 196, 90, 0.62) 12%,
+    rgba(255, 170, 60, 0.3) 22%,
+    rgba(255, 160, 60, 0.12) 42%,
+    rgba(255, 160, 60, 0.04) 70%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* the filament is the brightest thing on screen */
+.lamp__core {
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  width: calc(var(--lamp-w) * 0.5);
+  height: calc(var(--lamp-w) * 0.62);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 240, 0.6), rgba(255, 232, 160, 0.3) 55%, transparent);
+  mix-blend-mode: screen;
+  filter: blur(2px);
+}
+
+
+
+
+/* ---------- Product, standing on the stand ---------- */
+
+.product {
+  position: absolute;
+  left: 50%;
+  bottom: 82.7%; /* centre of the stand's top surface */
+  width: calc(var(--sw) * var(--scale));
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.product__img {
+  width: 100%;
+  height: auto;
+  filter: sepia(0.1) saturate(1.05) drop-shadow(0 14px 18px rgba(110, 80, 30, 0.16));
+}
+
+/* Warm highlight that moves across the product with the cursor */
+.product__sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 60% at 50% 0%, rgba(255, 214, 130, 0.75), rgba(255, 214, 130, 0.2) 45%, transparent 70%), linear-gradient(180deg, transparent 55%, rgba(60, 36, 10, 0.3) 100%);
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+.product__stand {
+  position: relative;
+}
+
+/* Contact shadow on the stand top, right where the product touches it */
+.product__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 92%;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(70, 50, 20, 0.45), rgba(70, 50, 20, 0.14) 60%, transparent);
+  filter: blur(5px);
+  z-index: -1;
+}
+
+
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+  .header__contact {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .header__villain {
+    height: 26px;
+  }
+  .header__brand {
+    gap: 14px;
+  }
+  .header__stock {
+    gap: 10px;
+    padding-left: 14px;
+  }
+  .header__stock img {
+    height: 12px;
+  }
+  .header__contact {
+    flex-direction: row;
+    gap: 16px;
+    font-size: 10.5px;
+  }
+  .stage {
+    --sw: min(86vw, 46svh);
+    --pb: 16svh;
+    /* tall phone screens: hang the bulb higher so the cord stays short */
+    --bulb-y: calc(100svh - var(--pb) - var(--sw) * 1.55 - var(--lamp-w) * 0.475);
+  }
+
+        }
+
+@media (prefers-reduced-motion: reduce) {
+  .product {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   Realism pass: one bulb above, so tops are lit and
+   everything below them falls into warm shadow.
+   ========================================================= */
+
+/* Long cord: one continuous cord from the socket up past the top of the screen
+   (the photo's own cord is clipped off so there is no joint) */
+.lamp::before {
+  content: '';
+  position: absolute;
+  left: 49.3%;
+  bottom: 24.2%; /* down to the socket, which starts 75.8% down the image */
+  width: max(1.5px, 6.25%);
+  height: 120vh;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #141210, #2c2824 45%, #141210);
+}
+
+/* Lower the exposure: a single small bulb can't light the room evenly */
+.falloff {
+  background: radial-gradient(
+    circle at var(--bulb),
+    rgba(120, 78, 24, 0) 0,
+    rgba(120, 78, 24, 0.06) 14vmax,
+    rgba(104, 66, 20, 0.2) 34vmax,
+    rgba(80, 50, 16, 0.36) 56vmax,
+    rgba(50, 30, 10, 0.5) 90vmax
+  );
+}
+
+/* Product: warm white balance */
+.product__img {
+  filter: sepia(0.22) saturate(1.08) brightness(0.98) drop-shadow(0 6px 6px rgba(50, 30, 8, 0.25));
+}
+
+/* Product lit from above: lower half and sole go darker */
+.product__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(80, 46, 12, 0.2) 70%, rgba(40, 22, 6, 0.48) 100%);
+  mix-blend-mode: multiply;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* Warm light on the top edge of the product */
+.product__sheen {
+  background: radial-gradient(75% 55% at 50% 0%, rgba(255, 206, 120, 1), rgba(255, 200, 110, 0.45) 45%, transparent 80%);
+  mix-blend-mode: soft-light;
+}
+
+/* Small hot reflection of the bulb on the top of the product */
+.product__spec {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(14% 9% at 52% 6%, rgba(255, 246, 220, 0.75), rgba(255, 230, 170, 0.2) 60%, transparent);
+  mix-blend-mode: screen;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* Shadow on the stand top. The bulb is straight above, so the product's shadow falls
+   right under it: a dark core where it touches, and a softer footprint that spreads
+   toward the camera across the top surface */
+.product__shadow {
+  bottom: calc(var(--sw) * -0.028);
+  width: 100%;
+  height: calc(var(--sw) * 0.06);
+  background:
+    radial-gradient(48% 32% at 50% 38%, rgba(30, 18, 4, 0.8), rgba(30, 18, 4, 0) 100%),
+    radial-gradient(closest-side, rgba(50, 30, 8, 0.4), rgba(50, 30, 8, 0.12) 65%, transparent);
+  filter: blur(2px);
+}
+
+/* The filament clips to white like it would in a real photo */
+.lamp__core {
+  background: radial-gradient(closest-side, rgba(255, 255, 248, 0.9), rgba(255, 236, 170, 0.45) 55%, transparent);
+}
+
+/* Camera grain */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.6 -0.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px; /* 0.5 x 220 = whole number, so tiles join */
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+/* ---------- Round floor stand ----------
+   Photo of an ivory podium (1072x370). Its top surface centre, where the
+   product stands, is 82.7% up from its base. */
+
+.podium {
+  position: absolute;
+  left: 50%;
+  bottom: var(--pb);
+  width: var(--sw);
+  height: calc(var(--sw) * 0.345);
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.podium__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* match the warm room and bulb */
+  filter: sepia(0.28) saturate(1.1) brightness(0.98);
+}
+
+/* Bulb is straight above: the side gets a little darker and warmer toward the floor */
+.podium__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(120, 80, 30, 0.12) 60%, rgba(70, 44, 14, 0.3) 100%);
+  mix-blend-mode: multiply;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* On the floor: tight dark contact line plus a soft wider shadow */
+.podium__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sw) * -0.03);
+  width: 112%;
+  height: calc(var(--sw) * 0.13);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(40, 24, 6, 0.6), rgba(40, 24, 6, 0.32) 55%, rgba(40, 24, 6, 0.1) 80%, transparent);
+  filter: blur(3px);
+}
+.podium::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sw) * -0.07);
+  width: 160%;
+  height: calc(var(--sw) * 0.28);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(50, 30, 10, 0.18), transparent);
+  z-index: -1;
+}
+
+/* =========================================================
+   Light pass 2: the bulb is the key light, everything agrees with it
+   ========================================================= */
+
+/* The room photo was lit from a window on the left; even that out so the
+   brightest part of the wall is the part behind the bulb */
+.balance {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(120, 88, 50, 0.16) 0%, rgba(120, 88, 50, 0.1) 25%, transparent 46%, transparent 60%, rgba(255, 236, 205, 0.1) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* The wall is metres behind the stand: a real lens softens it a touch */
+.room__photo {
+  filter: blur(0.6px);
+}
+
+/* Stand photo was lit from the left: darken its left edge, lift its right,
+   and put a hot spot on the top right under the bulb */
+.podium__relight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 13% at 50% 15%, rgba(255, 246, 225, 0.75), rgba(255, 236, 200, 0.25) 60%, transparent 100%);
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* Where the stand meets the floor: a hairline of near-black contact,
+   separate from the soft shadow around it */
+.podium__contact {
+  /* a dark ellipse just larger than the stand's base, behind it:
+     only a thin rim shows, right where it touches the floor */
+  position: absolute;
+  left: 0.4%;
+  right: 0.4%;
+  bottom: calc(var(--sw) * -0.009);
+  height: calc(var(--sw) * 0.12);
+  border-radius: 50%;
+  background: rgba(34, 20, 5, 0.55);
+  filter: blur(1.5px);
+  z-index: -1;
+}
+.podium__shadow {
+  bottom: calc(var(--sw) * -0.02);
+  width: 106%;
+  height: calc(var(--sw) * 0.1);
+  background: radial-gradient(closest-side, rgba(40, 24, 6, 0.42), rgba(40, 24, 6, 0.16) 60%, transparent);
+  filter: blur(4px);
+}
+.podium::after {
+  width: 130%;
+  height: calc(var(--sw) * 0.2);
+  bottom: calc(var(--sw) * -0.05);
+  background: radial-gradient(closest-side, rgba(50, 30, 10, 0.12), transparent);
+}
+
+/* Bare bulb = small hard light: the product's shadow on the top is crisp */
+.product__shadow {
+  bottom: calc(var(--sw) * -0.014);
+  filter: blur(1px);
+  background:
+    radial-gradient(46% 30% at 50% 40%, rgba(30, 18, 4, 0.55), rgba(30, 18, 4, 0) 100%),
+    radial-gradient(closest-side, rgba(50, 30, 8, 0.26), rgba(50, 30, 8, 0.06) 70%, transparent);
+}
+.product__contact {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 1px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(24, 14, 3, 0.7);
+  filter: blur(1px);
+  z-index: -1;
+}
+
+/* Filament clips to white, like a camera exposed for the product would show it */
+.lamp__core {
+  width: calc(var(--lamp-w) * 0.62);
+  height: calc(var(--lamp-w) * 0.78);
+  background: radial-gradient(closest-side, rgba(255, 255, 250, 1), rgba(255, 244, 205, 0.75) 45%, rgba(255, 220, 150, 0.25) 75%, transparent);
+  filter: blur(1.5px);
+}
+
+/* Grain sits in the shadows more than the highlights */
+.grain {
+  mix-blend-mode: soft-light;
+  opacity: 0.3;
+}
+
+/* ---------- Painting on the back wall ----------
+   Hangs on the same wall as the line behind the stand, so it is softened by the
+   same lens blur and lit by the same warm light from above (overlays sit on top).
+   Its height is tied to the stand so it keeps its real-world scale. */
+.room__painting {
+  position: absolute;
+  /* centred in the wall space left of the stand; bottom edge a little above the floor line */
+  height: calc(var(--sw) * 0.6);
+  left: calc(25% - var(--sw) * 0.25 - var(--sw) * 0.224);
+  top: calc(var(--horizon) - var(--sw) * 0.14 - var(--sw) * 0.6);
+  width: auto;
+  filter: blur(0.6px) sepia(0.1) brightness(0.97)
+    drop-shadow(0 calc(var(--sw) * 0.022) calc(var(--sw) * 0.022) rgba(60, 38, 12, 0.38))
+    drop-shadow(0 2px 2px rgba(40, 24, 6, 0.3));
+}
+
+/* Phones: the stand fills the width, so the painting hangs smaller,
+   high on the wall to the left, clear of the product */
+@media (max-width: 640px) {
+  .room__painting {
+    height: calc(var(--sw) * 0.46);
+    left: 7vw;
+    top: max(104px, calc(var(--horizon) - var(--sw) * 1.32));
+  }
+}
+
+/* ---------- Product slide ----------
+   Next: the product slides off to the left while the new one slides in from the right.
+   Previous: the reverse. Both fade so they never look like two shoes on the stand. */
+/* The product travels the whole way: from the middle of the screen off the edge
+   on the side you swiped toward, and the next one comes in from the opposite edge */
+.product.is-in-right { animation: slide-in-right 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+.product.is-in-left { animation: slide-in-left 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+.product.is-out-left { animation: slide-out-left 0.5s cubic-bezier(0.4, 0, 0.7, 0.3) both; }
+.product.is-out-right { animation: slide-out-right 0.5s cubic-bezier(0.4, 0, 0.7, 0.3) both; }
+
+@keyframes slide-in-right {
+  from { transform: translateX(calc(-50% + 50vw + var(--sw) * 0.6)); }
+  to { transform: translateX(-50%); }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(calc(-50% - 50vw - var(--sw) * 0.6)); }
+  to { transform: translateX(-50%); }
+}
+@keyframes slide-out-left {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(calc(-50% - 50vw - var(--sw) * 0.6)); }
+}
+@keyframes slide-out-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(calc(-50% + 50vw + var(--sw) * 0.6)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product.is-in-right,
+  .product.is-in-left { animation-duration: 0.01s; }
+  .product.is-out-left,
+  .product.is-out-right { animation-duration: 0.01s; }
+}
+
+/* ---------- Arrows ----------
+   One on each side, level with the product */
+.arrow {
+  position: absolute;
+  top: calc(100svh - var(--pb) - var(--sw) * 0.47);
+  transform: translateY(-50%);
+  z-index: 8;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 21, 18, 0.28);
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.arrow:hover {
+  border-color: rgba(23, 21, 18, 0.6);
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.arrow--left { left: clamp(16px, 3vw, 48px); }
+.arrow--right { right: clamp(16px, 3vw, 48px); }
+
+@media (max-width: 640px) {
+  .arrow {
+    width: 48px;
+    height: 48px;
+    top: auto;
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+}
+
+/* Stand colour grade, measured against the room:
+   - the room's warm light sits behind the stand in the stacking order, so the stand
+     never got it and read cooler and whiter than the wall. A warm multiply gives it
+     the same yellow cast (wall blue/red ~0.64; stand was ~0.85, now ~0.75).
+   - the photo was lit from the left (left side 227 vs right 183). The light is overhead
+     now, so both sides of the cylinder should roll off the same way: darken the left. */
+.podium__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(120, 100, 80, 0.34) 0%, rgba(120, 100, 80, 0.12) 22%, transparent 42%),
+    linear-gradient(180deg, transparent 30%, rgba(150, 120, 90, 0.18) 100%),
+    linear-gradient(rgb(255, 238, 218), rgb(255, 238, 218));
+  mix-blend-mode: multiply;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* ---------- Spray-painted smiley on the wall ----------
+   Black spray paint, not a sticker: multiplied into the lit plaster so the wall texture
+   shows through the thin spray, softened like the rest of the wall. Mirrors the
+   painting: same distance from centre on the right, same height on the wall. */
+.room__smiley {
+  --gh: calc(var(--sw) * 0.5);
+  position: absolute;
+  left: calc(75% + var(--sw) * 0.25 - var(--gh) * 0.514);
+  top: calc(var(--horizon) - var(--sw) * 0.44 - var(--gh) / 2);
+  height: var(--gh);
+  aspect-ratio: 1014 / 986;
+  background: #0b0907;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.94;
+  filter: blur(0.4px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Phones: beside the painting, level with it */
+@media (max-width: 640px) {
+  .room__smiley {
+    --gh: calc(var(--sw) * 0.4);
+    left: auto;
+    right: 9vw;
+    top: calc(max(104px, calc(var(--horizon) - var(--sw) * 1.32)) + var(--sw) * 0.23 - var(--gh) / 2);
+  }
+}
+
