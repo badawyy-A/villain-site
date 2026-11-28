@@ -29,6 +29,28 @@ function Product({ item, motion, onDone }) {
   )
 }
 
+// Opening: black screen, the VILLAIN wordmark glitches for a moment, then the room is revealed.
+// Total length matches --intro-ms in the CSS; the shoe's drop starts as it fades.
+const INTRO_MS = 2100
+
+function Intro({ onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, INTRO_MS)
+    return () => clearTimeout(t)
+  }, [onDone])
+  const src = maskUrl('img/logo-villain.png')
+  return (
+    <div className="intro" aria-hidden="true">
+      <div className="intro__logo">
+        <span className="intro__layer intro__layer--c" style={{ '--src': src }} />
+        <span className="intro__layer intro__layer--r" style={{ '--src': src }} />
+        <span className="intro__layer intro__layer--base" style={{ '--src': src }} />
+      </div>
+      <span className="intro__scan" />
+    </div>
+  )
+}
+
 function Arrow({ dir, onClick }) {
   return (
     <button className={`arrow arrow--${dir}`} onClick={onClick} aria-label={dir === 'left' ? 'Previous product' : 'Next product'}>
@@ -62,7 +84,10 @@ export default function App() {
   // shown: the product on the stand. leaving: the one sliding off, until its slide ends.
   // Next slides the current product off to the left and brings the new one in from the right;
   // previous does the opposite.
-  const [view, setView] = useState({ shown: 0, leaving: null, dir: '', key: 0 })
+  // dir 'drop': the first product falls onto the stand when the site opens
+  const [view, setView] = useState({ shown: 0, leaving: null, dir: 'drop', key: 0 })
+  const [intro, setIntro] = useState(true)
+  const endIntro = useCallback(() => setIntro(false), [])
 
   const go = useCallback((step) => {
     setView((v) => ({
@@ -148,7 +173,7 @@ export default function App() {
           <Product
             key={`in-${key}`}
             item={PRODUCTS[shown]}
-            motion={dir === '' ? '' : dir === 'next' ? 'in-right' : 'in-left'}
+            motion={dir === 'drop' ? 'drop' : dir === 'next' ? 'in-right' : 'in-left'}
           />
         </div>
 
@@ -160,6 +185,7 @@ export default function App() {
         <p className="sr-only" aria-live="polite">{PRODUCTS[shown].label}, {shown + 1} of {N}</p>
       </section>
       <Header />
+      {intro && <Intro onDone={endIntro} />}
     </main>
   )
 }
