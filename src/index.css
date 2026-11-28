@@ -241,7 +241,7 @@ img {
   pointer-events: none;
   background:
     radial-gradient(circle at var(--bulb), rgba(255, 226, 170, 0.42) 0, rgba(255, 214, 150, 0.3) 16vmax, rgba(255, 200, 120, 0.12) 32vmax, transparent 50vmax),
-    radial-gradient(34vmax 10vmax at 50% calc(100% - var(--pb) - 1vmax), rgba(255, 210, 140, 0.4), transparent 70%);
+    radial-gradient(26vmax 5vmax at 50% calc(100% - var(--pb) - var(--sw) * 0.02), rgba(255, 210, 140, 0.16), transparent 70%);
   mix-blend-mode: screen;
 }
 
@@ -585,7 +585,7 @@ img {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34% 13% at 50% 15%, rgba(255, 246, 225, 0.75), rgba(255, 236, 200, 0.25) 60%, transparent 100%);
+    radial-gradient(40% 14% at 50% 13%, rgba(255, 240, 215, 0.45), rgba(255, 236, 200, 0.12) 60%, transparent 100%);
   mix-blend-mode: soft-light;
   -webkit-mask: var(--src) center / 100% 100% no-repeat;
   mask: var(--src) center / 100% 100% no-repeat;
@@ -614,10 +614,10 @@ img {
   filter: blur(4px);
 }
 .podium::after {
-  width: 130%;
-  height: calc(var(--sw) * 0.2);
-  bottom: calc(var(--sw) * -0.05);
-  background: radial-gradient(closest-side, rgba(50, 30, 10, 0.12), transparent);
+  width: 140%;
+  height: calc(var(--sw) * 0.24);
+  bottom: calc(var(--sw) * -0.07);
+  background: radial-gradient(closest-side, rgba(50, 30, 10, 0.22), rgba(50, 30, 10, 0.08) 60%, transparent);
 }
 
 /* Bare bulb = small hard light: the product's shadow on the top is crisp */
@@ -765,7 +765,7 @@ img {
   background:
     linear-gradient(90deg, rgba(120, 100, 80, 0.34) 0%, rgba(120, 100, 80, 0.12) 22%, transparent 42%),
     linear-gradient(180deg, transparent 30%, rgba(150, 120, 90, 0.18) 100%),
-    linear-gradient(rgb(255, 238, 218), rgb(255, 238, 218));
+    linear-gradient(rgb(232, 210, 184), rgb(232, 210, 184));
   mix-blend-mode: multiply;
   -webkit-mask: var(--src) center / 100% 100% no-repeat;
   mask: var(--src) center / 100% 100% no-repeat;
@@ -1455,8 +1455,10 @@ img {
   .cart { animation: none; }
 }
 
-/* Floor a shade darker than the wall: it faces away from the light above,
-   darkest toward the camera, and meets the wall without a hard step */
+/* Floor: a shade darker than the wall (it faces away from the light above).
+   The light is overhead, so the floor is lightest around the stand and falls off
+   toward the camera and the corners; a soft band of shade sits in the corner where
+   it meets the wall. No step at the wall line. */
 .room::after {
   content: '';
   position: absolute;
@@ -1464,7 +1466,23 @@ img {
   right: 0;
   top: var(--horizon);
   bottom: 0;
-  background: linear-gradient(180deg, rgba(70, 46, 18, 0.1) 0%, rgba(70, 46, 18, 0.22) 45%, rgba(56, 36, 14, 0.32) 100%);
+  background:
+    linear-gradient(180deg, rgba(60, 38, 14, 0.14) 0%, rgba(60, 38, 14, 0.04) 18%, transparent 30%),
+    radial-gradient(70% 90% at 50% 25%, transparent 0%, rgba(56, 36, 14, 0.12) 50%, rgba(46, 30, 12, 0.34) 100%),
+    linear-gradient(180deg, rgba(70, 46, 18, 0.08) 0%, rgba(56, 36, 14, 0.3) 100%);
   mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* the wall darkens a touch just above the corner, where less light reaches it */
+.room::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--horizon) - 9svh);
+  height: 9svh;
+  background: linear-gradient(180deg, transparent, rgba(60, 38, 14, 0.12));
+  mix-blend-mode: multiply;
+  z-index: 1;
   pointer-events: none;
 }
