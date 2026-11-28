@@ -8,7 +8,7 @@ export const PRODUCTS = [
   { id: 'speedcat', price: '3,900', label: 'Puma Speedcat', image: 'img/speedcat.webp', scale: 0.76 },
   { id: 'p6000', price: '4,300', label: 'Nike P-6000', image: 'img/p6000.webp', scale: 0.76 },
   { id: 'onitsuka', price: '4,600', label: 'Onitsuka Tiger Mexico 66', image: 'img/shoe-side.webp', scale: 0.74 },
-  { id: 'jordan', price: '7,200', label: 'Air Jordan 1 High', image: 'img/jordan.webp', scale: 0.63 },
+  { id: 'aj1-chicago', price: '7,200', label: 'Air Jordan 1 High, Chicago', image: 'img/aj1-chicago.webp', scale: 0.63 },
 ]
 
 // Sample contact details. Replace with the real ones.
