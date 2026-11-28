@@ -56,7 +56,7 @@ function Product({ item, motion, onDone }) {
   )
 }
 
-// Opening: black screen, the VILLAIN wordmark comes up through TV static, the static
+// Opening: black screen, the VELEN wordmark comes up through TV static, the static
 // flares twice, then the room is revealed. Total length matches the CSS timings;
 // the shoe's drop starts once the black has lifted.
 const INTRO_MS = 2100
@@ -118,7 +118,7 @@ function Intro({ onDone }) {
 
   return (
     <div className="intro" aria-hidden="true">
-      <span className="intro__word" style={{ '--src': maskUrl('img/logo-villain.svg') }} />
+      <span className="intro__word" style={{ '--src': maskUrl('img/logo-velen.svg') }} />
       <canvas ref={canvasRef} className="intro__static" />
       <span className="intro__scan" />
     </div>
@@ -148,9 +148,9 @@ function CartIcon() {
 function Header({ cartCount, onCart }) {
   return (
     <header className="header">
-      {/* VILLAIN leads; the brands it stocks sit small and quiet beside it */}
+      {/* VELEN leads; the brands it stocks sit small and quiet beside it */}
       <div className="header__brand">
-        <img className="header__villain" src="img/logo-villain.svg" alt="VILLAIN" />
+        <img className="header__brandmark" src="img/logo-velen.svg" alt="VELEN" />
         <span className="header__stock">
           <img src="img/logo-nike.png" alt="Nike" />
           <img src="img/logo-jordan.png" alt="Jordan" />
@@ -233,7 +233,7 @@ function Cart({ cart, setCart, onClose }) {
     <div className="cart" role="dialog" aria-modal="true" aria-label="Your cart">
       {/* Left: black — totals, payment and checkout */}
       <aside className="cart__summary">
-        <img className="cart__logo" src="img/logo-villain.svg" alt="VILLAIN" />
+        <img className="cart__logo" src="img/logo-velen.svg" alt="VELEN" />
 
         <div className="cart__block">
           <h2 className="cart__label">Order summary</h2>
@@ -384,7 +384,7 @@ export default function App() {
   return (
     <main className="page">
       <section className="stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <h1 className="sr-only">VILLAIN. A class above.</h1>
+        <h1 className="sr-only">VELEN. A class above.</h1>
 
         {/* The room: a real photo of a plaster wall and floor */}
         <div className="room" aria-hidden="true">

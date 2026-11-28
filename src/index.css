@@ -86,7 +86,7 @@ img {
   gap: 22px;
 }
 
-.header__villain {
+.header__brandmark {
   height: 34px;
   width: auto;
 }
@@ -380,7 +380,7 @@ img {
     gap: 8px;
     padding-top: 14px;
   }
-  .header__villain {
+  .header__brandmark {
     height: 26px;
   }
   .header__brand {
@@ -840,8 +840,8 @@ img {
    White only: it shakes and tears a few pixels in time with the static flares. */
 .intro__word {
   position: relative;
-  width: min(64vw, 620px);
-  aspect-ratio: 2177 / 701;
+  width: min(54vw, 520px);
+  aspect-ratio: 4540 / 1761;
   background: #f4f1ec;
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
