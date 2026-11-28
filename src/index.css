@@ -1002,8 +1002,9 @@ img {
 
 .wallprint__price {
   font-family: Anton, 'Arial Narrow', sans-serif;
-  font-size: clamp(44px, 9svh, 92px);
+  font-size: clamp(54px, 11.5svh, 116px);
   line-height: 1;
+  white-space: nowrap;
   letter-spacing: 0.01em;
 }
 
@@ -1017,11 +1018,11 @@ img {
 .wallprint__add {
   position: relative;
   margin-top: clamp(4px, 1svh, 10px);
-  padding: 0 28px;
-  height: 46px;
+  padding: 0 32px;
+  height: 50px;
   border: 0;
   font-family: Anton, 'Arial Narrow', sans-serif;
-  font-size: 16px;
+  font-size: 17px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1055,7 +1056,7 @@ img {
     --wall-top: calc(max(104px, calc(var(--horizon) - var(--sw) * 1.32)) + var(--sw) * 0.46 + 8px);
     gap: 4px;
   }
-  .wallprint__price { font-size: clamp(34px, 6svh, 52px); }
+  .wallprint__price { font-size: clamp(42px, 7.5svh, 64px); }
   .wallprint__add { height: 44px; font-size: 14px; padding: 0 22px; }
   .header__right { gap: 12px; }
   .header__cart { position: absolute; top: 8px; right: 18px; width: 40px; height: 40px; }

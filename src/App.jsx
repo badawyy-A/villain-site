@@ -247,7 +247,6 @@ export default function App() {
         {/* Price printed on the wall, with an add-to-cart button printed the same way.
             Keyed by product so it re-prints with each switch. */}
         <div className="wallprint" key={`price-${shown}`}>
-          <p className="wallprint__name">{PRODUCTS[shown].label}</p>
           <p className="wallprint__price">
             <span className="wallprint__cur">EGP</span> {PRODUCTS[shown].price}
           </p>
