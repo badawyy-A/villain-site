@@ -572,9 +572,11 @@ img {
   mix-blend-mode: multiply;
 }
 
-/* The wall is metres behind the stand: a real lens softens it a touch */
+/* The wall is metres behind the stand: a real lens softens it a touch.
+   Everything on the wall (painting, smiley) uses the same tiny amount so it all
+   sits in one plane, still crisp on high-density phone screens. */
 .room__photo {
-  filter: blur(0.6px);
+  filter: blur(0.25px);
 }
 
 /* Stand photo was lit from the left: darken its left edge, lift its right,
@@ -663,7 +665,7 @@ img {
   left: calc(25% - var(--sw) * 0.25 - var(--sw) * 0.224);
   top: calc(var(--horizon) - var(--sw) * 0.14 - var(--sw) * 0.6);
   width: auto;
-  filter: blur(0.6px) sepia(0.1) brightness(0.97)
+  filter: blur(0.25px) sepia(0.1) brightness(0.97)
     drop-shadow(0 calc(var(--sw) * 0.022) calc(var(--sw) * 0.022) rgba(60, 38, 12, 0.38))
     drop-shadow(0 2px 2px rgba(40, 24, 6, 0.3));
 }
@@ -784,7 +786,7 @@ img {
   mask: var(--src) center / contain no-repeat;
   mix-blend-mode: multiply;
   opacity: 0.94;
-  filter: blur(0.4px);
+  filter: blur(0.25px);
   z-index: 2;
   pointer-events: none;
 }
