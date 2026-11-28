@@ -886,41 +886,75 @@ img {
 }
 
 /* ---------- First shoe falls onto the stand ----------
-   Only the shoe moves (its shadow stays on the stand top and grows as it nears).
-   Gravity: accelerates down, lands, one small bounce, then rocks heel–toe to rest. */
+   Starts once the black has fully lifted (2.15s), so the whole fall is visible.
+   The shoe drops from above the screen, slightly left and tilted, eases into the
+   landing, gives one soft bounce, then rolls a little to the right, rocking heel to toe
+   until it settles in the centre. Its shadow stays on the stand top: faint and small
+   while the shoe is high, full and dark at the landing, and it follows the roll. */
 .product.is-drop .product__stand {
   transform-origin: 50% 100%;
-  animation: shoe-drop 1.25s linear 1.75s both;
+  animation: shoe-drop 2.1s linear 2.15s both;
 }
 .product.is-drop .product__shadow {
-  animation: shadow-drop 1.25s linear 1.75s both;
+  animation: shadow-drop 2.1s linear 2.15s both;
 }
 .product.is-drop .product__contact {
-  animation: contact-drop 1.25s linear 1.75s both;
+  animation: contact-drop 2.1s linear 2.15s both;
 }
 
 @keyframes shoe-drop {
-  0% { transform: translateY(-115svh) rotate(-9deg); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
-  38% { transform: translateY(0) rotate(-3deg); animation-timing-function: cubic-bezier(0, 0, 0.4, 1); }
-  52% { transform: translateY(calc(var(--sw) * -0.07)) rotate(2.5deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
-  64% { transform: translateY(0) rotate(-1.6deg); animation-timing-function: ease-out; }
-  76% { transform: translateY(0) rotate(0.9deg); animation-timing-function: ease-in-out; }
-  88% { transform: translateY(0) rotate(-0.3deg); }
+  0% {
+    transform: translate(calc(var(--sw) * -0.06), -105svh) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.82, 0.5);
+  }
+  38% {
+    transform: translate(calc(var(--sw) * -0.06), 0) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  48% {
+    transform: translate(calc(var(--sw) * -0.045), calc(var(--sw) * -0.045)) rotate(2.5deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  57% {
+    transform: translate(calc(var(--sw) * -0.03), 0) rotate(-2deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  69% {
+    transform: translate(calc(var(--sw) * -0.014), 0) rotate(1.3deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  81% {
+    transform: translate(calc(var(--sw) * -0.004), 0) rotate(-0.6deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  91% {
+    transform: translate(0, 0) rotate(0.2deg);
+    animation-timing-function: ease-out;
+  }
   100% { transform: none; }
 }
 
 @keyframes shadow-drop {
-  0% { opacity: 0; transform: translateX(-50%) scale(0.35); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
-  38% { opacity: 1; transform: translateX(-50%) scale(1); }
-  52% { opacity: 0.7; transform: translateX(-50%) scale(0.86); }
-  64%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-50% - var(--sw) * 0.06)) scale(0.3);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.82, 0.5);
+  }
+  38% { opacity: 1; transform: translateX(calc(-50% - var(--sw) * 0.06)) scale(1); animation-timing-function: ease-out; }
+  48% { opacity: 0.75; transform: translateX(calc(-50% - var(--sw) * 0.045)) scale(0.9); animation-timing-function: ease-in; }
+  57% { opacity: 1; transform: translateX(calc(-50% - var(--sw) * 0.03)) scale(1); animation-timing-function: ease-in-out; }
+  69% { transform: translateX(calc(-50% - var(--sw) * 0.014)) scale(1); }
+  81% { transform: translateX(calc(-50% - var(--sw) * 0.004)) scale(1); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
 }
 
 @keyframes contact-drop {
-  0%, 37% { opacity: 0; }
-  38% { opacity: 1; }
-  45%, 60% { opacity: 0; }
-  64%, 100% { opacity: 1; }
+  0%, 37% { opacity: 0; transform: translateX(calc(var(--sw) * -0.06)); }
+  38% { opacity: 1; transform: translateX(calc(var(--sw) * -0.06)); }
+  43%, 54% { opacity: 0; }
+  57% { opacity: 1; transform: translateX(calc(var(--sw) * -0.03)); }
+  81% { transform: translateX(calc(var(--sw) * -0.004)); }
+  100% { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
