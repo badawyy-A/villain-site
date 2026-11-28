@@ -145,7 +145,7 @@ function CartIcon() {
   )
 }
 
-function Header({ cartCount }) {
+function Header({ cartCount, onCart }) {
   return (
     <header className="header">
       {/* VILLAIN leads; the brands it stocks sit small and quiet beside it */}
@@ -161,12 +161,168 @@ function Header({ cartCount }) {
           <span>Call us: {CONTACT.phone}</span>
           <span>Showroom: {CONTACT.showroom}</span>
         </div>
-        <button className="header__cart" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
+        <button className="header__cart" onClick={onCart} aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
           <CartIcon />
           {cartCount > 0 && <span className="header__count">{cartCount}</span>}
         </button>
       </div>
     </header>
+  )
+}
+
+// ---------- Cart (design mock-up: nothing is charged or sent) ----------
+const toNumber = (price) => Number(String(price).replace(/,/g, ''))
+const egp = (n) => n.toLocaleString('en-US')
+
+const PAYMENT_METHODS = [
+  { id: 'instapay', name: 'InstaPay', note: 'Transfer from any Egyptian bank app' },
+  { id: 'vodafone', name: 'Vodafone Cash', note: 'Pay from your Vodafone Cash wallet' },
+  { id: 'card', name: 'Card', note: 'Visa or Mastercard' },
+]
+
+function PayIcon({ id }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  if (id === 'card')
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="3" y="5.5" width="18" height="13" rx="2" {...common} />
+        <path d="M3 10h18M7 15h4" {...common} />
+      </svg>
+    )
+  if (id === 'vodafone')
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="7" y="3" width="10" height="18" rx="2" {...common} />
+        <path d="M11 17.5h2" {...common} />
+      </svg>
+    )
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4 12h13M13 7l5 5-5 5" {...common} />
+      <path d="M4 5v14" {...common} />
+    </svg>
+  )
+}
+
+function Cart({ cart, setCart, onClose }) {
+  const [method, setMethod] = useState('instapay')
+  const items = PRODUCTS.filter((p) => cart[p.id])
+  const subtotal = items.reduce((sum, p) => sum + toNumber(p.price) * cart[p.id], 0)
+  const count = items.reduce((n, p) => n + cart[p.id], 0)
+
+  const change = (id, step) =>
+    setCart((c) => {
+      const q = (c[id] || 0) + step
+      const next = { ...c }
+      if (q <= 0) delete next[id]
+      else next[id] = q
+      return next
+    })
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div className="cart" role="dialog" aria-modal="true" aria-label="Your cart">
+      {/* Left: black — totals, payment and checkout */}
+      <aside className="cart__summary">
+        <img className="cart__logo" src="img/logo-villain.svg" alt="VILLAIN" />
+
+        <div className="cart__block">
+          <h2 className="cart__label">Order summary</h2>
+          <dl className="cart__totals">
+            <div>
+              <dt>Items ({count})</dt>
+              <dd>EGP {egp(subtotal)}</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd className="cart__muted">At checkout</dd>
+            </div>
+            <div className="cart__total">
+              <dt>Total</dt>
+              <dd>EGP {egp(subtotal)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <fieldset className="cart__block cart__pay">
+          <legend className="cart__label">Pay with</legend>
+          {PAYMENT_METHODS.map((m) => (
+            <label key={m.id} className={`cart__method ${method === m.id ? 'is-on' : ''}`}>
+              <input type="radio" name="pay" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
+              <PayIcon id={m.id} />
+              <span className="cart__methodText">
+                <span className="cart__methodName">{m.name}</span>
+                <span className="cart__methodNote">{m.note}</span>
+              </span>
+              <span className="cart__radio" aria-hidden="true" />
+            </label>
+          ))}
+        </fieldset>
+
+        <button className="cart__checkout" disabled={!count}>
+          Checkout
+        </button>
+      </aside>
+
+      {/* Right: the room's colours — what's in the bag */}
+      <section className="cart__items">
+        <header className="cart__head">
+          <h1 className="cart__title">Your cart</h1>
+          <button className="cart__close" onClick={onClose} aria-label="Close cart">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        {items.length === 0 ? (
+          <div className="cart__empty">
+            <p>Your cart is empty.</p>
+            <button className="cart__back" onClick={onClose}>
+              Back to the shop
+            </button>
+          </div>
+        ) : (
+          <ul className="cart__list">
+            {items.map((p) => (
+              <li key={p.id} className="cart__item">
+                <div className="cart__thumb">
+                  <img src={p.image} alt="" draggable="false" />
+                </div>
+                <div className="cart__info">
+                  <p className="cart__name">{p.label}</p>
+                  <p className="cart__unit">EGP {p.price}</p>
+                  <div className="cart__qty">
+                    <button onClick={() => change(p.id, -1)} aria-label={`One less ${p.label}`}>
+                      −
+                    </button>
+                    <span aria-live="polite">{cart[p.id]}</span>
+                    <button onClick={() => change(p.id, 1)} aria-label={`One more ${p.label}`}>
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div className="cart__line">
+                  <p className="cart__lineTotal">EGP {egp(toNumber(p.price) * cart[p.id])}</p>
+                  <button className="cart__remove" onClick={() => change(p.id, -cart[p.id])}>
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }
 
@@ -177,7 +333,10 @@ export default function App() {
   // dir 'drop': the first product falls onto the stand when the site opens
   const [view, setView] = useState({ shown: 0, leaving: null, dir: 'drop', key: 0 })
   const [intro, setIntro] = useState(true)
-  const [cart, setCart] = useState([])
+  // cart: { [productId]: quantity }
+  const [cart, setCart] = useState({})
+  const [cartOpen, setCartOpen] = useState(false)
+  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0)
   const endIntro = useCallback(() => setIntro(false), [])
 
   const go = useCallback((step) => {
@@ -277,7 +436,7 @@ export default function App() {
           <p className="wallprint__price">
             <span className="wallprint__cur">EGP</span> {PRODUCTS[shown].price}
           </p>
-          <button className="wallprint__add" onClick={() => setCart((c) => [...c, PRODUCTS[shown].id])}>
+          <button className="wallprint__add" onClick={() => setCart((c) => ({ ...c, [PRODUCTS[shown].id]: (c[PRODUCTS[shown].id] || 0) + 1 }))}>
             Add to cart
           </button>
         </div>
@@ -286,7 +445,8 @@ export default function App() {
         <Arrow dir="right" onClick={() => go(1)} />
         <p className="sr-only" aria-live="polite">{PRODUCTS[shown].label}, {shown + 1} of {N}</p>
       </section>
-      <Header cartCount={cart.length} />
+      <Header cartCount={cartCount} onCart={() => setCartOpen(true)} />
+      {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
       {intro && <Intro onDone={endIntro} />}
     </main>
   )
