@@ -5,22 +5,49 @@ const N = PRODUCTS.length
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
 const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
+const ZOOM = 2.6 // how much the hover lens magnifies
+
 // One product standing on the stand. `motion` is the slide it plays:
-// 'in-right' / 'in-left' arriving, 'out-left' / 'out-right' leaving, or '' (still).
+// 'in-right' / 'in-left' arriving, 'out-left' / 'out-right' leaving, 'drop' falling in, or ''.
+// On a mouse, hovering the product shows a round lens that magnifies the spot under the cursor.
 function Product({ item, motion, onDone }) {
+  const lensRef = useRef(null)
+  const leaving = motion.startsWith('out')
+
+  const onMove = (e) => {
+    if (e.pointerType !== 'mouse' || leaving) return
+    const lens = lensRef.current
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX - box.left
+    const y = e.clientY - box.top
+    const d = lens.offsetWidth
+    lens.style.left = `${x}px`
+    lens.style.top = `${y}px`
+    lens.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`
+    lens.style.backgroundPosition = `${d / 2 - x * ZOOM}px ${d / 2 - y * ZOOM}px`
+    lens.classList.add('is-on')
+  }
+  const onLeave = () => lensRef.current?.classList.remove('is-on')
+
   return (
     <div
       className={`product ${motion ? `is-${motion}` : ''}`}
       style={{ '--scale': item.scale }}
       onAnimationEnd={onDone}
-      aria-hidden={motion.startsWith('out') || undefined}
+      aria-hidden={leaving || undefined}
     >
       <div className="product__stand">
-        <div className="product__body">
+        <div className="product__body" onPointerMove={onMove} onPointerLeave={onLeave}>
           <img className="product__img" src={item.image} alt={item.label} draggable="false" />
           <span className="product__shade" style={{ '--src': maskUrl(item.image) }} aria-hidden="true" />
           <span className="product__sheen" style={{ '--src': maskUrl(item.image) }} aria-hidden="true" />
           <span className="product__spec" style={{ '--src': maskUrl(item.image) }} aria-hidden="true" />
+          <span
+            ref={lensRef}
+            className="product__lens"
+            style={{ backgroundImage: `url(${new URL(item.image, document.baseURI).href})` }}
+            aria-hidden="true"
+          />
         </div>
       </div>
       <span className="product__shadow" aria-hidden="true" />
