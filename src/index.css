@@ -1,7 +1,13 @@
 @import '@fontsource/anton/latin-400.css';
-@import '@fontsource/permanent-marker/latin-400.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
+
+/* Edo SZ by Vic Fieger, brush font for the price and button */
+@font-face {
+  font-family: 'Edo SZ';
+  src: url('./fonts/edo-sz.woff2') format('woff2');
+  font-display: swap;
+}
 
 /*
   A completely white room, lit by warm yellow light from above.
@@ -1003,10 +1009,10 @@ img {
   text-transform: uppercase;
 }
 
-/* Written on the wall with a marker brush */
+/* Written on the wall with a brush */
 .wallprint__price {
-  font-family: 'Permanent Marker', 'Comic Sans MS', cursive;
-  font-size: clamp(50px, 10.5svh, 106px);
+  font-family: 'Edo SZ', 'Permanent Marker', cursive;
+  font-size: clamp(58px, 12.5svh, 126px);
   line-height: 1.05;
   transform: rotate(-2deg);
   white-space: nowrap;
@@ -1027,8 +1033,8 @@ img {
   padding: 0 32px;
   height: 50px;
   border: 0;
-  font-family: 'Permanent Marker', 'Comic Sans MS', cursive;
-  font-size: 19px;
+  font-family: 'Edo SZ', 'Permanent Marker', cursive;
+  font-size: 22px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1073,7 +1079,7 @@ img {
     --wall-top: calc(max(104px, calc(var(--horizon) - var(--sw) * 1.32)) + var(--sw) * 0.46 + 8px);
     gap: 4px;
   }
-  .wallprint__price { font-size: clamp(40px, 7svh, 60px); }
+  .wallprint__price { font-size: clamp(46px, 8.2svh, 70px); }
   .wallprint__add { height: 44px; font-size: 16px; padding: 0 22px; }
   .header__right { gap: 12px; }
   .header__cart { position: absolute; top: 8px; right: 18px; width: 40px; height: 40px; }
