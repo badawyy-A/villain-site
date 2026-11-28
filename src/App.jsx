@@ -29,23 +29,70 @@ function Product({ item, motion, onDone }) {
   )
 }
 
-// Opening: black screen, the VILLAIN wordmark glitches for a moment, then the room is revealed.
-// Total length matches --intro-ms in the CSS; the shoe's drop starts as it fades.
+// Opening: black screen, the VILLAIN wordmark comes up through TV static, the static
+// flares twice, then the room is revealed. Total length matches the CSS timings;
+// the shoe's drop starts once the black has lifted.
 const INTRO_MS = 2100
 
+// How strong the static is at time t (seconds): a full burst at the start that clears
+// to reveal the word, a low hiss, two short flares, then it fades out with the black.
+function staticLevel(t) {
+  if (t < 0.22) return 0.95
+  if (t < 0.6) return 0.95 - ((t - 0.22) / 0.38) * 0.77
+  if (t > 0.86 && t < 0.96) return 0.7
+  if (t > 1.2 && t < 1.27) return 0.55
+  return 0.18
+}
+
 function Intro({ onDone }) {
+  const canvasRef = useRef(null)
+
   useEffect(() => {
     const t = setTimeout(onDone, INTRO_MS)
     return () => clearTimeout(t)
   }, [onDone])
-  const src = maskUrl('img/logo-villain.png')
+
+  // TV static: a handful of random grey frames, flipped through at ~30fps
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const W = 640
+    const H = 360
+    canvas.width = W
+    canvas.height = H
+    const frames = Array.from({ length: 8 }, () => {
+      const img = ctx.createImageData(W, H)
+      const d = img.data
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.random() * 255
+        d[i] = d[i + 1] = d[i + 2] = v
+        d[i + 3] = 255
+      }
+      return img
+    })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = performance.now()
+    let raf = 0
+    let last = -1
+    const tick = (now) => {
+      // the first frame's timestamp can be a hair before `start`, so clamp at zero
+      const t = Math.max(0, (now - start) / 1000)
+      const f = Math.floor(t * 30)
+      if (f !== last) {
+        last = f
+        ctx.putImageData(frames[f % frames.length], 0, 0)
+        canvas.style.opacity = reduce ? 0 : staticLevel(t)
+      }
+      if (t < INTRO_MS / 1000) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
   return (
     <div className="intro" aria-hidden="true">
-      <div className="intro__logo">
-        <span className="intro__layer intro__layer--c" style={{ '--src': src }} />
-        <span className="intro__layer intro__layer--r" style={{ '--src': src }} />
-        <span className="intro__layer intro__layer--base" style={{ '--src': src }} />
-      </div>
+      <span className="intro__word" style={{ '--src': maskUrl('img/logo-villain.svg') }} />
+      <canvas ref={canvasRef} className="intro__static" />
       <span className="intro__scan" />
     </div>
   )
@@ -66,7 +113,7 @@ function Header() {
     <header className="header">
       {/* VILLAIN leads; the brands it stocks sit small and quiet beside it */}
       <div className="header__brand">
-        <img className="header__villain" src="img/logo-villain.png" alt="VILLAIN" />
+        <img className="header__villain" src="img/logo-villain.svg" alt="VILLAIN" />
         <span className="header__stock">
           <img src="img/logo-nike.png" alt="Nike" />
           <img src="img/logo-jordan.png" alt="Jordan" />
