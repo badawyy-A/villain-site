@@ -977,7 +977,6 @@ img {
   align-items: center;
   gap: clamp(6px, 1.2svh, 12px);
   mix-blend-mode: multiply;
-  filter: blur(0.3px);
   text-align: center;
   animation: print-in 0.5s steps(5) 0.25s both;
 }
