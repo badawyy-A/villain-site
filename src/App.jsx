@@ -108,7 +108,17 @@ function Arrow({ dir, onClick }) {
   )
 }
 
-function Header() {
+function CartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="9.5" cy="19.5" r="1.3" fill="currentColor" />
+      <circle cx="17" cy="19.5" r="1.3" fill="currentColor" />
+    </svg>
+  )
+}
+
+function Header({ cartCount }) {
   return (
     <header className="header">
       {/* VILLAIN leads; the brands it stocks sit small and quiet beside it */}
@@ -119,9 +129,15 @@ function Header() {
           <img src="img/logo-jordan.png" alt="Jordan" />
         </span>
       </div>
-      <div className="header__contact">
-        <span>Call us: {CONTACT.phone}</span>
-        <span>Showroom: {CONTACT.showroom}</span>
+      <div className="header__right">
+        <div className="header__contact">
+          <span>Call us: {CONTACT.phone}</span>
+          <span>Showroom: {CONTACT.showroom}</span>
+        </div>
+        <button className="header__cart" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
+          <CartIcon />
+          {cartCount > 0 && <span className="header__count">{cartCount}</span>}
+        </button>
       </div>
     </header>
   )
@@ -134,6 +150,7 @@ export default function App() {
   // dir 'drop': the first product falls onto the stand when the site opens
   const [view, setView] = useState({ shown: 0, leaving: null, dir: 'drop', key: 0 })
   const [intro, setIntro] = useState(true)
+  const [cart, setCart] = useState([])
   const endIntro = useCallback(() => setIntro(false), [])
 
   const go = useCallback((step) => {
@@ -227,11 +244,23 @@ export default function App() {
         {/* Camera grain over the whole picture, like a real photo */}
         <span className="grain" aria-hidden="true" />
 
+        {/* Price printed on the wall, with an add-to-cart button printed the same way.
+            Keyed by product so it re-prints with each switch. */}
+        <div className="wallprint" key={`price-${shown}`}>
+          <p className="wallprint__name">{PRODUCTS[shown].label}</p>
+          <p className="wallprint__price">
+            <span className="wallprint__cur">EGP</span> {PRODUCTS[shown].price}
+          </p>
+          <button className="wallprint__add" onClick={() => setCart((c) => [...c, PRODUCTS[shown].id])}>
+            Add to cart
+          </button>
+        </div>
+
         <Arrow dir="left" onClick={() => go(-1)} />
         <Arrow dir="right" onClick={() => go(1)} />
         <p className="sr-only" aria-live="polite">{PRODUCTS[shown].label}, {shown + 1} of {N}</p>
       </section>
-      <Header />
+      <Header cartCount={cart.length} />
       {intro && <Intro onDone={endIntro} />}
     </main>
   )

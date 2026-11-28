@@ -97,6 +97,49 @@ img {
   width: auto;
 }
 
+.header__right {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Cart: an empty outlined circle like the arrows, count shown once something is in it */
+.header__cart {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 21, 18, 0.32);
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+.header__cart:hover {
+  border-color: rgba(23, 21, 18, 0.65);
+}
+.header__cart:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.header__count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #f4f1ec;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .header__contact {
   display: flex;
   gap: 32px;
@@ -914,4 +957,110 @@ img {
     .product.is-drop .product__stand,
   .product.is-drop .product__shadow,
   .product.is-drop .product__contact { animation: none; }
+}
+
+/* ---------- Price printed on the wall ----------
+   Set in Anton like the wordmark, inked into the plaster: dark ink with a grainy
+   texture, multiplied into the wall so the lit plaster shows through, softened like
+   the wall. Centred in the wall space between the header and the top of the tallest
+   product. It re-prints (a quick ink-in) each time the product changes. */
+.wallprint {
+  --wall-top: 84px;
+  --wall-bottom: calc(100svh - var(--pb) - var(--sw) * 0.685);
+  position: absolute;
+  left: 50%;
+  top: calc((var(--wall-top) + var(--wall-bottom)) / 2);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.2svh, 12px);
+  mix-blend-mode: multiply;
+  filter: blur(0.3px);
+  text-align: center;
+  animation: print-in 0.5s steps(5) 0.25s both;
+}
+
+.wallprint__name,
+.wallprint__price,
+.wallprint__add {
+  margin: 0;
+  background: url(../img/ink.png) 0 0 / 256px 256px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wallprint__name {
+  font-family: Inter, sans-serif;
+  font-weight: 500;
+  font-size: clamp(11px, 1.5svh, 14px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.wallprint__price {
+  font-family: Anton, 'Arial Narrow', sans-serif;
+  font-size: clamp(44px, 9svh, 92px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.wallprint__cur {
+  font-size: 0.42em;
+  vertical-align: 0.95em;
+  letter-spacing: 0.08em;
+}
+
+/* Button printed the same way: an ink outline and ink letters, nothing filled in */
+.wallprint__add {
+  position: relative;
+  margin-top: clamp(4px, 1svh, 10px);
+  padding: 0 28px;
+  height: 46px;
+  border: 0;
+  font-family: Anton, 'Arial Narrow', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wallprint__add::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #15100b;
+  opacity: 0.88;
+  transition: background 0.25s var(--ease);
+}
+.wallprint__add:hover::before {
+  background: rgba(21, 16, 11, 0.08);
+}
+.wallprint__add:focus-visible {
+  outline: 2px solid #15100b;
+  outline-offset: 4px;
+}
+
+@keyframes print-in {
+  0% { opacity: 0; }
+  40% { opacity: 0.5; }
+  60% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Phones: in the gap between the painting row and the product */
+@media (max-width: 640px) {
+  .wallprint {
+    --wall-top: calc(max(104px, calc(var(--horizon) - var(--sw) * 1.32)) + var(--sw) * 0.46 + 8px);
+    gap: 4px;
+  }
+  .wallprint__price { font-size: clamp(34px, 6svh, 52px); }
+  .wallprint__add { height: 44px; font-size: 14px; padding: 0 22px; }
+  .header__right { gap: 12px; }
+  .header__cart { position: absolute; top: 8px; right: 18px; width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallprint { animation: none; }
 }
