@@ -1454,3 +1454,17 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .cart { animation: none; }
 }
+
+/* Floor a shade darker than the wall: it faces away from the light above,
+   darkest toward the camera, and meets the wall without a hard step */
+.room::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(70, 46, 18, 0.1) 0%, rgba(70, 46, 18, 0.22) 45%, rgba(56, 36, 14, 0.32) 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
