@@ -487,8 +487,7 @@ export default function App() {
       {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
       {intro && <Intro onDone={endIntro} />}
     </main>
-    {/* Between the hero and the film: the floor fades down into the film's black,
-        so the two sections don't just butt together */}
+    {/* Plain gap between the hero and the film */}
     <div className="seam" aria-hidden="true" />
     <Film />
     </>

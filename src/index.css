@@ -1529,12 +1529,12 @@ img {
   object-fit: cover;
 }
 
-/* ---------- Seam between hero and film ----------
-   Starts at the floor colour the hero ends on (measured at its bottom edge) and
-   falls to the film's black. Tall enough to cover the strip a phone browser shows
-   below a 100svh hero, so the film never peeks in under the first screen. */
+/* ---------- Gap between hero and film ----------
+   A clean, solid break in the site's light colour, like the space between
+   chapters on Apple's product pages (about 88-120px). No gradient: the hero ends
+   with a hard edge, the film starts with one. Tall enough to cover the strip a
+   phone browser shows below a 100svh hero, so the film never peeks in. */
 .seam {
-  position: relative;
-  height: clamp(120px, 18svh, 190px);
-  background: linear-gradient(180deg, #57432f 0%, #2a2018 38%, #0d0a08 72%, #050505 100%);
+  height: clamp(96px, 14svh, 120px);
+  background: #f1ece4;
 }
