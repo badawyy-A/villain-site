@@ -10,7 +10,10 @@ let lastWidth = 0
 function setScreen() {
   if (window.innerWidth === lastWidth) return
   lastWidth = window.innerWidth
-  document.documentElement.style.setProperty('--screen', `${window.innerHeight}px`)
+  const root = document.documentElement.style
+  root.setProperty('--screen', `${window.innerHeight}px`)
+  // 100lvh reaches the bottom edge of the display, under a floating browser bar
+  root.setProperty('--page', `max(${window.innerHeight}px, 100lvh)`)
 }
 setScreen()
 window.addEventListener('resize', setScreen)

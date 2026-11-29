@@ -19,6 +19,10 @@
      (as if the browser bars were showing), which left a strip at the bottom where
      the film peeked in. main.jsx sets this to the real visible height in px. */
   --screen: 100svh;
+  /* --page: the hero's full height. Same as --screen, except on browsers whose bars
+     float over the page (Safari on iOS 26): there the hero runs on under the bar so
+     the film doesn't show through it. Everything is still placed within --screen. */
+  --page: var(--screen);
   --ink: #171512;
   --muted: rgba(23, 21, 18, 0.5);
   --warm: 255, 196, 92; /* lamp colour, used as rgba(var(--warm), a) */
@@ -67,7 +71,7 @@ img {
 
 .page {
   position: relative;
-  height: var(--screen);
+  height: var(--page);
 }
 
 /* ---------- Header ---------- */
@@ -184,7 +188,7 @@ img {
 /* The photo is scaled so it always covers the screen and its wall-floor line
    (60.3% down the image) lands exactly at --horizon, right behind the stand */
 .room__photo {
-  --rh: max(calc(var(--horizon) / 0.603), calc((var(--screen) - var(--horizon)) / 0.397), calc(100vw * 1262 / 1672));
+  --rh: max(calc(var(--horizon) / 0.603), calc((var(--page) - var(--horizon)) / 0.397), calc(100vw * 1262 / 1672));
   position: absolute;
   left: 50%;
   top: calc(var(--horizon) - var(--rh) * 0.603);
@@ -516,7 +520,7 @@ img {
 .podium {
   position: absolute;
   left: 50%;
-  bottom: var(--pb);
+  bottom: calc(var(--pb) + var(--page) - var(--screen));
   width: var(--sw);
   height: calc(var(--sw) * 0.345);
   transform: translateX(-50%);
@@ -759,7 +763,7 @@ img {
     width: 48px;
     height: 48px;
     top: auto;
-    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(28px + var(--page) - var(--screen));
     transform: none;
   }
 }
