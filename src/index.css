@@ -15,6 +15,10 @@
 */
 
 :root {
+  /* Height of the first screen. CSS svh is the phone's smallest possible height
+     (as if the browser bars were showing), which left a strip at the bottom where
+     the film peeked in. main.jsx sets this to the real visible height in px. */
+  --screen: 100svh;
   --ink: #171512;
   --muted: rgba(23, 21, 18, 0.5);
   --warm: 255, 196, 92; /* lamp colour, used as rgba(var(--warm), a) */
@@ -63,7 +67,7 @@ img {
 
 .page {
   position: relative;
-  height: 100svh;
+  height: var(--screen);
 }
 
 /* ---------- Header ---------- */
@@ -180,7 +184,7 @@ img {
 /* The photo is scaled so it always covers the screen and its wall-floor line
    (60.3% down the image) lands exactly at --horizon, right behind the stand */
 .room__photo {
-  --rh: max(calc(var(--horizon) / 0.603), calc((100svh - var(--horizon)) / 0.397), calc(100vw * 1262 / 1672));
+  --rh: max(calc(var(--horizon) / 0.603), calc((var(--screen) - var(--horizon)) / 0.397), calc(100vw * 1262 / 1672));
   position: absolute;
   left: 50%;
   top: calc(var(--horizon) - var(--rh) * 0.603);
@@ -204,10 +208,10 @@ img {
   --sw: min(34vw, 70svh, 700px);
   --pb: 9svh;
   --lamp-w: calc(var(--sw) * 0.11); /* the glass bulb is ~95% of this */
-  --bulb-y: calc(100svh - var(--pb) - var(--sw) * 1.1 - var(--lamp-w) * 0.475); /* bulb centre, from the top */
+  --bulb-y: calc(var(--screen) - var(--pb) - var(--sw) * 1.1 - var(--lamp-w) * 0.475); /* bulb centre, from the top */
   /* Close-up camera, like a product photo: the wall-floor line sits right behind the stand,
      just above its top surface (as in the reference photo) */
-  --horizon: calc(100svh - var(--pb) - var(--sw) * 0.34);
+  --horizon: calc(var(--screen) - var(--pb) - var(--sw) * 0.34);
   /* the warm light now comes from just above the top of the screen (no visible lamp) */
   --bulb: 50% -6svh;
 }
@@ -402,7 +406,7 @@ img {
     --sw: min(86vw, 46svh);
     --pb: 16svh;
     /* tall phone screens: hang the bulb higher so the cord stays short */
-    --bulb-y: calc(100svh - var(--pb) - var(--sw) * 1.55 - var(--lamp-w) * 0.475);
+    --bulb-y: calc(var(--screen) - var(--pb) - var(--sw) * 1.55 - var(--lamp-w) * 0.475);
   }
 
         }
@@ -726,7 +730,7 @@ img {
    One on each side, level with the product */
 .arrow {
   position: absolute;
-  top: calc(100svh - var(--pb) - var(--sw) * 0.47);
+  top: calc(var(--screen) - var(--pb) - var(--sw) * 0.47);
   transform: translateY(-50%);
   z-index: 8;
   width: 56px;
@@ -976,7 +980,7 @@ img {
    product. It re-prints (a quick ink-in) each time the product changes. */
 .wallprint {
   --wall-top: 84px;
-  --wall-bottom: calc(100svh - var(--pb) - var(--sw) * 0.685);
+  --wall-bottom: calc(var(--screen) - var(--pb) - var(--sw) * 0.685);
   position: absolute;
   left: 50%;
   top: calc((var(--wall-top) + var(--wall-bottom)) / 2);
