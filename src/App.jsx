@@ -485,6 +485,21 @@ export default function App() {
       {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
       {intro && <Intro onDone={endIntro} />}
     </main>
+    {/* Strip between the hero and the film: the floor fades down into black,
+        with a slow ticker in the middle, so the two sections don't just butt together */}
+    <div className="seam" aria-hidden="true">
+      <div className="seam__track">
+        {Array.from({ length: 2 }, (_, k) => (
+          <span key={k} className="seam__run">
+            {Array.from({ length: 6 }, (_, i) => (
+              <span key={i}>
+                VELEN <i>·</i> A CLASS ABOVE <i>·</i>{' '}
+              </span>
+            ))}
+          </span>
+        ))}
+      </div>
+    </div>
     <Film />
     </>
   )
