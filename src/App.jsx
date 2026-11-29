@@ -358,25 +358,24 @@ function CategoryRows() {
   return (
     <div className="rows">
       {CATEGORIES.map((c, i) => (
-        <section key={c.id} className={`row ${i % 2 ? 'row--flip' : ''}`} aria-labelledby={`cat-${c.id}`}>
-          <div className="row__text">
-            <p className="row__index">
-              0{i + 1} / 0{CATEGORIES.length}
-            </p>
-            <h2 id={`cat-${c.id}`} className="row__title">
-              {c.name}
-            </h2>
-            <p className="row__line">{c.line}</p>
-            <p className="row__count">{c.count}</p>
-            <a className="row__link" href={`#${c.id}`}>
-              Shop {c.name.toLowerCase()}
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
-          </div>
+        <section key={c.id} id={c.id} className={`row ${i % 2 ? 'row--flip' : ''}`} aria-labelledby={`cat-${c.id}`}>
           <div className="row__media">
             <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
+          </div>
+          <div className="row__text">
+            <p className="row__meta">
+              <span>0{i + 1}</span>
+              <span>{c.count}</span>
+            </p>
+            <div className="row__body">
+              <h2 id={`cat-${c.id}`} className="row__title">
+                {c.name}
+              </h2>
+              <p className="row__line">{c.line}</p>
+              <a className="row__link" href={`#${c.id}`}>
+                Shop {c.name.toLowerCase()}
+              </a>
+            </div>
           </div>
         </section>
       ))}
@@ -388,39 +387,36 @@ function CategoryRows() {
 function Footer() {
   return (
     <footer className="footer">
-      <div className="footer__top">
-        <img className="footer__logo" src="img/logo-velen.svg" alt="VELEN" />
-        <nav className="footer__cols" aria-label="Footer">
-          <div>
-            <h3>Shop</h3>
-            <a href="#shoes">Shoes</a>
-            <a href="#wallets">Wallets</a>
-            <a href="#socks">Socks</a>
-          </div>
-          <div>
-            <h3>Help</h3>
-            <a href="#track">Track order</a>
-            <a href="#sizes">Size guide</a>
-            <a href="#shipping">Shipping and returns</a>
-            <a href="#contact">Contact</a>
-          </div>
-          <div>
-            <h3>Visit</h3>
-            <p>Showroom: {CONTACT.showroom}</p>
-            <p>Call us: {CONTACT.phone}</p>
-          </div>
-          <div>
-            <h3>We accept</h3>
-            {PAYMENT_METHODS.map((m) => (
-              <p key={m.id}>{m.name}</p>
-            ))}
-          </div>
-        </nav>
-      </div>
-      <div className="footer__bottom">
+      <nav className="footer__cols" aria-label="Footer">
+        <div>
+          <h3>Shop</h3>
+          <a href="#shoes">Shoes</a>
+          <a href="#wallets">Wallets</a>
+          <a href="#socks">Socks</a>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <a href="#track">Track order</a>
+          <a href="#sizes">Size guide</a>
+          <a href="#shipping">Shipping and returns</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div>
+          <h3>Showroom</h3>
+          <p>{CONTACT.showroom}</p>
+          <p>{CONTACT.phone}</p>
+        </div>
+        <div>
+          <h3>We accept</h3>
+          <p>{PAYMENT_METHODS.map((m) => m.name).join(', ')}</p>
+        </div>
+      </nav>
+      <div className="footer__base">
         <span>© {new Date().getFullYear()} VELEN</span>
         <a href="#about">About</a>
       </div>
+      {/* the wordmark runs edge to edge and is cut off by the bottom of the page */}
+      <img className="footer__mark" src="img/logo-velen.svg" alt="" aria-hidden="true" />
     </footer>
   )
 }
