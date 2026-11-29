@@ -1528,3 +1528,23 @@ img {
   height: 100%;
   object-fit: cover;
 }
+
+/* Sound on/off for the film: same transparent outlined circle as the arrows */
+.film__frame { position: relative; }
+.film__sound {
+  position: absolute;
+  right: clamp(16px, 3vw, 48px);
+  bottom: clamp(16px, 3vw, 40px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 236, 0.55);
+  background: transparent;
+  color: #f4f1ec;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+.film__sound:hover { border-color: #f4f1ec; }
+.film__sound:focus-visible { outline: 2px solid #f4f1ec; outline-offset: 3px; }

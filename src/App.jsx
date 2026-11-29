@@ -332,32 +332,81 @@ function Cart({ cart, setCart, onClose }) {
 function Film() {
   const ref = useRef(null)
   const [tall] = useState(() => window.matchMedia('(max-width: 640px)').matches)
+  // Browsers only let a page start sound after the visitor has clicked or tapped
+  // somewhere on it (scrolling doesn't count). So the film tries to play with its
+  // soundtrack; if the browser refuses, it plays muted and the sound button shows.
+  const [muted, setMuted] = useState(false)
+  const inView = useRef(false)
+  const userChose = useRef(false) // once the visitor uses the sound button, respect it
+
+  const start = useCallback(() => {
+    const v = ref.current
+    v.muted = false
+    v.play()
+      .then(() => setMuted(false))
+      .catch(() => {
+        v.muted = true
+        setMuted(true)
+        v.play().catch(() => {})
+      })
+  }, [])
+
   useEffect(() => {
     const v = ref.current
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) v.play().catch(() => {})
+        inView.current = entry.isIntersecting
+        if (entry.isIntersecting) userChose.current && v.muted ? v.play().catch(() => {}) : start()
         else v.pause()
       },
       { threshold: 0.35 }
     )
     io.observe(v)
-    return () => io.disconnect()
-  }, [])
+    // the first click or tap anywhere unlocks sound; if the film is on screen, turn it on
+    const unlock = (e) => {
+      if (e.target.closest?.('.film__sound')) return // the sound button handles itself
+      if (inView.current && v.muted && !userChose.current) start()
+    }
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      io.disconnect()
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [start])
+
+  const toggle = () => {
+    const v = ref.current
+    userChose.current = true
+    v.muted = !v.muted
+    setMuted(v.muted)
+    if (v.paused) v.play().catch(() => {})
+  }
+
   const kind = tall ? '9x16' : '16x9'
   return (
     <section className={`film film--${kind}`} aria-label="VELEN film">
       <div className="film__frame">
-      <video
-        ref={ref}
-        className="film__video"
-        src={`video/film-${kind}.mp4`}
-        poster={`video/poster-${kind}.jpg`}
-        muted
-        loop
-        playsInline
-        preload="none"
-      />
+        <video
+          ref={ref}
+          className="film__video"
+          src={`video/film-${kind}.mp4`}
+          poster={`video/poster-${kind}.jpg`}
+          loop
+          playsInline
+          preload="none"
+        />
+        <button className="film__sound" onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            {muted ? (
+              <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            ) : (
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            )}
+          </svg>
+        </button>
       </div>
     </section>
   )
