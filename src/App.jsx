@@ -326,6 +326,41 @@ function Cart({ cart, setCart, onClose }) {
   )
 }
 
+// ---------- Full-width film under the hero ----------
+// Wide cut on desktop, vertical cut on phones. Muted so browsers allow autoplay;
+// it only loads and plays while it is on screen.
+function Film() {
+  const ref = useRef(null)
+  const [tall] = useState(() => window.matchMedia('(max-width: 640px)').matches)
+  useEffect(() => {
+    const v = ref.current
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.35 }
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  const kind = tall ? '9x16' : '16x9'
+  return (
+    <section className={`film film--${kind}`} aria-label="VELEN film">
+      <video
+        ref={ref}
+        className="film__video"
+        src={`video/film-${kind}.mp4`}
+        poster={`video/poster-${kind}.jpg`}
+        muted
+        loop
+        playsInline
+        preload="none"
+      />
+    </section>
+  )
+}
+
 export default function App() {
   // shown: the product on the stand. leaving: the one sliding off, until its slide ends.
   // Next slides the current product off to the left and brings the new one in from the right;
@@ -382,6 +417,7 @@ export default function App() {
   const { shown, leaving, dir, key } = view
 
   return (
+    <>
     <main className="page">
       <section className="stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <h1 className="sr-only">VELEN. A class above.</h1>
@@ -449,5 +485,7 @@ export default function App() {
       {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
       {intro && <Intro onDone={endIntro} />}
     </main>
+    <Film />
+    </>
   )
 }
