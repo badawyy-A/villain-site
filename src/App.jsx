@@ -326,6 +326,105 @@ function Cart({ cart, setCart, onClose }) {
   )
 }
 
+// ---------- Category rows: text on one side, a looping clip on the other ----------
+// Mock-up content: the clips and wording are stand-ins until the real ones arrive.
+const CATEGORIES = [
+  {
+    id: 'shoes',
+    name: 'Shoes',
+    line: 'Jordan, Nike, New Balance, Puma and Onitsuka.',
+    count: `${PRODUCTS.length} pairs`,
+  },
+  { id: 'wallets', name: 'Wallets', line: 'Leather wallets and cardholders.', count: 'New in' },
+  { id: 'socks', name: 'Socks', line: 'Crew and ankle socks.', count: 'New in' },
+]
+
+// A muted clip that only plays while it is on screen
+function Clip({ src, poster }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const v = ref.current
+    const io = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
+      { threshold: 0.25 }
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return <video ref={ref} className="row__video" src={src} poster={poster} muted loop playsInline preload="none" />
+}
+
+function CategoryRows() {
+  return (
+    <div className="rows">
+      {CATEGORIES.map((c, i) => (
+        <section key={c.id} className={`row ${i % 2 ? 'row--flip' : ''}`} aria-labelledby={`cat-${c.id}`}>
+          <div className="row__text">
+            <p className="row__index">
+              0{i + 1} / 0{CATEGORIES.length}
+            </p>
+            <h2 id={`cat-${c.id}`} className="row__title">
+              {c.name}
+            </h2>
+            <p className="row__line">{c.line}</p>
+            <p className="row__count">{c.count}</p>
+            <a className="row__link" href={`#${c.id}`}>
+              Shop {c.name.toLowerCase()}
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <div className="row__media">
+            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+// ---------- Footer ----------
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer__top">
+        <img className="footer__logo" src="img/logo-velen.svg" alt="VELEN" />
+        <nav className="footer__cols" aria-label="Footer">
+          <div>
+            <h3>Shop</h3>
+            <a href="#shoes">Shoes</a>
+            <a href="#wallets">Wallets</a>
+            <a href="#socks">Socks</a>
+          </div>
+          <div>
+            <h3>Help</h3>
+            <a href="#track">Track order</a>
+            <a href="#sizes">Size guide</a>
+            <a href="#shipping">Shipping and returns</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <div>
+            <h3>Visit</h3>
+            <p>Showroom: {CONTACT.showroom}</p>
+            <p>Call us: {CONTACT.phone}</p>
+          </div>
+          <div>
+            <h3>We accept</h3>
+            {PAYMENT_METHODS.map((m) => (
+              <p key={m.id}>{m.name}</p>
+            ))}
+          </div>
+        </nav>
+      </div>
+      <div className="footer__bottom">
+        <span>© {new Date().getFullYear()} VELEN</span>
+        <a href="#about">About</a>
+      </div>
+    </footer>
+  )
+}
+
 // ---------- Full-width film under the hero ----------
 // Wide cut on desktop, vertical cut on phones. Muted so browsers allow autoplay;
 // it only loads and plays while it is on screen.
@@ -537,6 +636,8 @@ export default function App() {
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
+    <CategoryRows />
+    <Footer />
     </>
   )
 }
