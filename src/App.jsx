@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CONTACT, PRODUCTS } from './content'
+import { code128 } from './barcode'
 
 const N = PRODUCTS.length
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
@@ -326,6 +327,36 @@ function Cart({ cart, setCart, onClose }) {
   )
 }
 
+// The shoe the film is about: the Chicago Jordan 1 High
+const FILM_PRODUCT = PRODUCTS.find((p) => p.id === 'aj1-chicago')
+
+// Under the film: a full-width product tag with a real, scannable Code 128 barcode
+// of the product code, and the name and price printed beneath it.
+function ProductTag({ item }) {
+  const sku = `VLN-${item.id.toUpperCase()}`
+  const bars = code128(sku)
+  const quiet = 0 // the cream padding around the bars is the quiet zone
+  const total = bars.reduce((a, b) => a + b, 0) + quiet * 2
+  let x = quiet
+  const rects = []
+  bars.forEach((w, i) => {
+    if (i % 2 === 0) rects.push(<rect key={i} x={x} y="0" width={w} height="1" />)
+    x += w
+  })
+  return (
+    <div className="tag" role="img" aria-label={`${item.label}, EGP ${item.price}, product code ${sku}`}>
+      <svg className="tag__bars" viewBox={`0 0 ${total} 1`} preserveAspectRatio="none" aria-hidden="true">
+        {rects}
+      </svg>
+      <div className="tag__line" aria-hidden="true">
+        <span>{item.label}</span>
+        <span>{sku}</span>
+        <span>EGP {item.price}</span>
+      </div>
+    </div>
+  )
+}
+
 // ---------- Full-width film under the hero ----------
 // Wide cut on desktop, vertical cut on phones. Muted so browsers allow autoplay;
 // it only loads and plays while it is on screen.
@@ -347,6 +378,7 @@ function Film() {
   const kind = tall ? '9x16' : '16x9'
   return (
     <section className={`film film--${kind}`} aria-label="VELEN film">
+      <div className="film__frame">
       <video
         ref={ref}
         className="film__video"
@@ -357,6 +389,8 @@ function Film() {
         playsInline
         preload="none"
       />
+      </div>
+      <ProductTag item={FILM_PRODUCT} />
     </section>
   )
 }

@@ -1514,15 +1514,60 @@ img {
   position: relative;
   background: #050505;
 }
+/* The film and the tag under it fill exactly one screen: the film takes the full
+   width but not the full height, and the tag takes what is left. */
+.film {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.film__frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 56.25vw;
+}
+.film--9x16 .film__frame {
+  max-height: 177.8vw;
+}
 .film__video {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
 }
-.film--9x16 .film__video {
-  aspect-ratio: 9 / 16;
+
+/* ---------- Product tag under the film ----------
+   Printed label: cream stock, ink bars edge to edge, a line of small type. */
+.tag {
+  flex: 0 0 auto;
+  height: clamp(130px, 24svh, 230px);
+  background: #f1ece4;
+  color: #15100b;
+  padding: clamp(14px, 2.4svh, 26px) clamp(16px, 3vw, 48px) clamp(12px, 2svh, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4svh, 14px);
+}
+.tag__bars {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  fill: #15100b;
+  shape-rendering: crispEdges;
+}
+.tag__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: clamp(11px, 1.6svh, 15px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .tag { height: auto; min-height: 120px; flex: 1 1 auto; }
+  .tag__line span:nth-child(2) { display: none; }
 }
 
 /* ---------- Seam between hero and film ----------
