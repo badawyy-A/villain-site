@@ -1528,13 +1528,3 @@ img {
   height: 100%;
   object-fit: cover;
 }
-
-/* ---------- Gap between hero and film ----------
-   A clean, solid break in the site's light colour, like the space between
-   chapters on Apple's product pages (about 88-120px). No gradient: the hero ends
-   with a hard edge, the film starts with one. Tall enough to cover the strip a
-   phone browser shows below a 100svh hero, so the film never peeks in. */
-.seam {
-  height: clamp(96px, 14svh, 120px);
-  background: #f1ece4;
-}

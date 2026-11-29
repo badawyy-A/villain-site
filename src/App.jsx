@@ -487,8 +487,6 @@ export default function App() {
       {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
       {intro && <Intro onDone={endIntro} />}
     </main>
-    {/* Plain gap between the hero and the film */}
-    <div className="seam" aria-hidden="true" />
     <Film />
     </>
   )
