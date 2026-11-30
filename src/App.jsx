@@ -355,7 +355,7 @@ function Clip({ src, poster }) {
 
 // The four promises, between the film and the categories (Figma Make layout)
 const PROMISES = [
-  { n: '01', title: 'Original', line: 'Every pair is authentic, or your money back.', mark: true },
+  { n: '01', title: 'Original', line: 'Every pair is authentic, or your money back.' },
   { n: '02', title: 'Delivery across Egypt', line: '3 days anywhere outside Arish. 60 EGP shipping.' },
   { n: '03', title: 'Pay your way', line: 'Choose the payment method that works for you.', pay: ['InstaPay', 'Vodafone Cash'] },
   { n: '04', title: 'Check before you keep', line: "Inspect your pair at the door. Don't like it? Don't take it." },
@@ -384,14 +384,12 @@ function Promises() {
             <p className="promise__n" aria-hidden="true">{p.n}</p>
             <div className="promise__body">
               <h3 className="promise__title">
-                {p.mark ? (
-                  <span className="promise__mark">
-                    <svg viewBox="0 0 240 112" preserveAspectRatio="none" aria-hidden="true">
-                      <path pathLength="1" d="M8 59C8 18 43 7 119 6c79-1 112 14 113 50 1 36-37 49-113 50C43 107 6 94 8 59Z" />
-                    </svg>
-                    <span>{p.title}</span>
-                  </span>
-                ) : p.title}
+                <span className="promise__mark">
+                  <svg viewBox="0 0 240 112" preserveAspectRatio="none" aria-hidden="true">
+                    <path pathLength="1" d="M8 59C8 18 43 7 119 6c79-1 112 14 113 50 1 36-37 49-113 50C43 107 6 94 8 59Z" />
+                  </svg>
+                  <span>{p.title}</span>
+                </span>
               </h3>
               <p className="promise__line">{p.line}</p>
               {p.pay && (

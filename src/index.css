@@ -1813,7 +1813,7 @@ img {
 .promises__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 40px;
+  margin: 40px -28px 0;   /* text lines up with the eyebrow; hover tint keeps its padding */
 }
 .promise {
   min-width: 0;
@@ -1826,8 +1826,6 @@ img {
     background-color 200ms ease;
 }
 .promise.is-in { opacity: 1; transform: none; }
-.promise:first-child { padding-left: 0; }
-.promise:last-child { padding-right: 0; }
 .promise + .promise { border-left: 1px solid rgba(13, 12, 11, 0.18); }
 .promise__n {
   margin: 0 0 28px;
@@ -1859,15 +1857,16 @@ img {
   text-transform: uppercase;
 }
 
-/* The ring around ORIGINAL draws itself once, after the column lands */
+/* A hand-drawn ring around each title: drawn on hover with a mouse,
+   drawn once as the row scrolls in on touch screens */
 .promise__mark { position: relative; display: inline-block; }
 .promise__mark span { position: relative; }
 .promise__mark svg {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(100% + 30px);
-  height: calc(100% + 26px);
+  width: calc(108% + 36px);   /* grows with long titles so the ends never cut letters */
+  height: calc(100% + 34px);
   overflow: visible;
   transform: translate(-50%, -50%) rotate(-2deg);
   fill: none;
@@ -1880,9 +1879,15 @@ img {
 .promise__mark path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1) 450ms;
+  transition: stroke-dashoffset 650ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.promise.is-in .promise__mark path { stroke-dashoffset: 0; }
+@media (hover: hover) {
+  .promise:hover .promise__mark path { stroke-dashoffset: 0; }
+}
+@media (hover: none) {
+  .promise__mark path { transition-duration: 900ms; transition-delay: 350ms; }
+  .promise.is-in .promise__mark path { stroke-dashoffset: 0; }
+}
 
 /* Where some titles wrap to two lines, give every title two lines so the
    body text starts on one line across all four columns */
@@ -1898,7 +1903,7 @@ img {
    to scroll past. Each row reveals on its own as it comes in. */
 @media (max-width: 760px) {
   .promises { padding: 44px 24px 24px; }
-  .promises__grid { display: block; margin-top: 22px; }
+  .promises__grid { display: block; margin: 22px 0 0; }
   .promise,
   .promise:first-child,
   .promise:last-child {
@@ -1915,8 +1920,7 @@ img {
   .promise__title { margin-bottom: 8px; font-size: 28px; }
   .promise__line { font-size: 15px; }
   .promise__pay { margin-top: 12px; }
-  .promise__mark svg { width: calc(100% + 22px); height: calc(100% + 18px); }
-  .promise__mark path { transition-delay: 300ms; }
+  .promise__mark svg { width: calc(110% + 24px); height: calc(100% + 26px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
