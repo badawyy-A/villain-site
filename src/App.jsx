@@ -718,8 +718,8 @@ export default function App() {
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
-    <Promises />
     <CategoryRows />
+    <Promises />
     <Footer />
     </>
   )
