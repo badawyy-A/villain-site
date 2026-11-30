@@ -1579,7 +1579,7 @@ img {
   overflow: hidden;
   padding: 38px 44px 54px;
   color: var(--ink);
-  background-color: #f1ece4;
+  background-color: #e7cfaa;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 220ms ease;
@@ -1596,7 +1596,7 @@ img {
   pointer-events: none;
 }
 .category-panel:hover,
-.category-panel:focus-visible { background-color: #e7cfaa; }
+.category-panel:focus-visible { background-color: #dcc09a; }  /* a shade deeper, from the stand light */
 .category-panel:focus-visible {
   z-index: 2;
   outline: 3px solid #57432f;
