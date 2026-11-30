@@ -335,7 +335,6 @@ const CATEGORIES = [
     line: 'Jordan, Nike, New Balance, Puma and Onitsuka.',
     count: `${PRODUCTS.length} pairs`,
   },
-  { id: 'wallets', name: 'Wallets', line: 'Leather wallets and cardholders.', count: 'New in' },
   { id: 'socks', name: 'Socks', line: 'Crew and ankle socks.', count: 'New in' },
 ]
 
@@ -403,7 +402,6 @@ function Footer() {
         <div>
           <h3>Shop</h3>
           <a href="#shoes">Shoes</a>
-          <a href="#wallets">Wallets</a>
           <a href="#socks">Socks</a>
         </div>
         <div>

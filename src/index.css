@@ -1687,6 +1687,29 @@ img {
   transition: transform 800ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 .category-row:hover .category-video .row__video { transform: scale(1.025); }
+/* Inner-edge overlay on the category clips: the edges of the box go soft and
+   darker, with a faint light line on the inside edge like glass. The centre,
+   where the product is, stays clear. */
+.category-video::before,
+.category-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.category-video::before {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 62%, #000 100%);
+  mask: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 62%, #000 100%);
+}
+.category-video::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 236, 0.16),
+    inset 0 0 90px 24px rgba(13, 12, 11, 0.42);
+  background: linear-gradient(160deg, rgba(255, 248, 236, 0.07) 0%, transparent 38%);
+}
 .category-row--flipped .category-panel { grid-column: 2; grid-row: 1; }
 .category-row--flipped .category-video { grid-column: 1; grid-row: 1; }
 
