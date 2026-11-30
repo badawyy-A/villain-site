@@ -150,14 +150,8 @@ function CartIcon() {
 function Header({ cartCount, onCart, onMenu, solid }) {
   return (
     <header className={`header${solid ? ' header--solid' : ''}`}>
-      {/* Menu first, then VELEN; the brands it stocks sit small and quiet beside it */}
+      {/* VELEN leads; the brands it stocks sit small and quiet beside it */}
       <div className="header__brand">
-        <button className="header__menu" onClick={onMenu} aria-label="Menu">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <span className="header__menuText">Menu</span>
-        </button>
         <a href={href.home} className="header__home" aria-label="VELEN home">
           <img className="header__brandmark" src="img/logo-velen.svg" alt="VELEN" />
         </a>
@@ -171,10 +165,19 @@ function Header({ cartCount, onCart, onMenu, solid }) {
           <span>Call us: {CONTACT.phone}</span>
           <span>Showroom: {CONTACT.showroom}</span>
         </div>
-        <button className="header__cart" onClick={onCart} aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
-          <CartIcon />
-          {cartCount > 0 && <span className="header__count">{cartCount}</span>}
-        </button>
+        {/* cart, then the menu at the far right */}
+        <div className="header__actions">
+          <button className="header__cart" onClick={onCart} aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
+            <CartIcon />
+            {cartCount > 0 && <span className="header__count">{cartCount}</span>}
+          </button>
+          <button className="header__menu" onClick={onMenu} aria-label="Menu">
+            <span className="header__menuText">Menu</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
   )

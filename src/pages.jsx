@@ -26,7 +26,7 @@ function BoxStroke() {
   )
 }
 
-// ---------- Menu: full-screen black panel from the left ----------
+// ---------- Menu: black panel from the right, where its button is ----------
 export function Menu({ onClose, route }) {
   const first = useRef(null)
   useEffect(() => {
@@ -55,13 +55,13 @@ export function Menu({ onClose, route }) {
       <button className="menu__scrim" onClick={onClose} aria-label="Close menu" tabIndex={-1} />
       <nav className="menu__panel">
         <div className="menu__top">
+          <img className="menu__logo" src="img/logo-velen.svg" alt="VELEN" />
           <button className="menu__close" onClick={onClose}>
+            <span>Close</span>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
-            <span>Close</span>
           </button>
-          <img className="menu__logo" src="img/logo-velen.svg" alt="VELEN" />
         </div>
         <ul className="menu__links">
           {links.map((l, i) => (

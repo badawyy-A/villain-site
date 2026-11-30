@@ -2175,12 +2175,12 @@ img {
    ========================================================= */
 .header__home { display: block; line-height: 0; }
 .header__home:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+.header__actions { display: flex; align-items: center; gap: 22px; }
 .header__menu {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 44px;
-  margin-right: 4px;
   padding: 0 2px;
   border: 0;
   background: none;
@@ -2203,12 +2203,14 @@ img {
 
 @media (max-width: 640px) {
   .header__menuText { display: none; }
-  .header__menu { height: 40px; margin-right: 0; }
-  .header__brand { gap: 12px; }
+  .header__menu { height: 40px; }
+  /* phones: cart and menu stay together in the top right corner */
+  .header__actions { position: absolute; top: 8px; right: 14px; gap: 10px; }
+  .header .header__cart { position: static; }
   .header--solid { height: 64px; flex-direction: row; align-items: center; padding-top: 0; }
   .header--solid .header__stock,
   .header--solid .header__contact { display: none; }
-  .header--solid .header__cart { position: static; }
+  .header--solid .header__actions { position: static; }
 }
 
 .menu { position: fixed; inset: 0; z-index: 160; }
@@ -2226,17 +2228,19 @@ img {
   flex-direction: column;
   width: min(620px, 100%);
   height: 100%;
+  margin-left: auto;
   padding: 0 clamp(20px, 3.4vw, 56px) 32px;
   background: #0d0c0b;
   color: #f1ece4;
   overflow-y: auto;
   animation: menu-in 0.5s var(--ease) both;
 }
-@keyframes menu-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes menu-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
 .menu__top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 22px;
   height: 72px;
   flex: none;
@@ -2262,7 +2266,7 @@ img {
   padding: 40px 0;
 }
 .menu__links li { animation: menu-link 0.55s var(--ease) both; animation-delay: calc(120ms + var(--i) * 60ms); }
-@keyframes menu-link { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes menu-link { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 .menu__links a {
   display: flex;
   align-items: baseline;
