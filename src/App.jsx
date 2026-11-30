@@ -542,18 +542,25 @@ function Film() {
   }
 
   const kind = tall ? '9x16' : '16x9'
+  // Figma Make layout: the film sits whole in a thin cream frame on black, with
+  // a caption in the left margin and the sound button in the right one.
   return (
     <section className={`film film--${kind}`} aria-label="VELEN film">
-      <div className="film__frame">
-        <video
-          ref={ref}
-          className="film__video"
-          src={`video/film-${kind}.mp4`}
-          poster={`video/poster-${kind}.jpg`}
-          loop
-          playsInline
-          preload="none"
-        />
+      <p className="film__caption" aria-hidden="true">A VELEN film</p>
+      <div className="film__stage">
+        <div className="film__frame">
+          <video
+            ref={ref}
+            className="film__video"
+            src={`video/film-${kind}.mp4`}
+            poster={`video/poster-${kind}.jpg`}
+            loop
+            playsInline
+            preload="none"
+          />
+        </div>
+      </div>
+      <div className="film__side">
         <button className="film__sound" onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
