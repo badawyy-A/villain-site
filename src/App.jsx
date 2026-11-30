@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CONTACT, PRODUCTS } from './content'
+import { CATEGORIES, CONTACT, DELIVERY, PRODUCTS, SHOES } from './content'
+import { href, useRoute } from './router'
+import { CategoryPage, HelpPage, Menu, ProductPage } from './pages'
 
-const N = PRODUCTS.length
+const N = SHOES.length // the shoes take turns on the stand
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
 const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
@@ -145,12 +147,20 @@ function CartIcon() {
   )
 }
 
-function Header({ cartCount, onCart }) {
+function Header({ cartCount, onCart, onMenu, solid }) {
   return (
-    <header className="header">
-      {/* VELEN leads; the brands it stocks sit small and quiet beside it */}
+    <header className={`header${solid ? ' header--solid' : ''}`}>
+      {/* Menu first, then VELEN; the brands it stocks sit small and quiet beside it */}
       <div className="header__brand">
-        <img className="header__brandmark" src="img/logo-velen.svg" alt="VELEN" />
+        <button className="header__menu" onClick={onMenu} aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <span className="header__menuText">Menu</span>
+        </button>
+        <a href={href.home} className="header__home" aria-label="VELEN home">
+          <img className="header__brandmark" src="img/logo-velen.svg" alt="VELEN" />
+        </a>
         <span className="header__stock">
           <img src="img/logo-nike.png" alt="Nike" />
           <img src="img/logo-jordan.png" alt="Jordan" />
@@ -204,18 +214,33 @@ function PayIcon({ id }) {
   )
 }
 
+// cart: { 'id|size': { id, size, qty } }. Added from the stand, a line has no size yet;
+// the visitor picks it here.
+const lineKey = (id, size) => `${id}|${size || ''}`
+
 function Cart({ cart, setCart, onClose }) {
   const [method, setMethod] = useState('instapay')
-  const items = PRODUCTS.filter((p) => cart[p.id])
-  const subtotal = items.reduce((sum, p) => sum + toNumber(p.price) * cart[p.id], 0)
-  const count = items.reduce((n, p) => n + cart[p.id], 0)
+  const lines = Object.entries(cart).map(([key, l]) => ({ key, ...l, p: PRODUCTS.find((x) => x.id === l.id) }))
+  const subtotal = lines.reduce((sum, l) => sum + toNumber(l.p.price) * l.qty, 0)
+  const count = lines.reduce((n, l) => n + l.qty, 0)
 
-  const change = (id, step) =>
+  const change = (key, step) =>
     setCart((c) => {
-      const q = (c[id] || 0) + step
       const next = { ...c }
-      if (q <= 0) delete next[id]
-      else next[id] = q
+      const q = next[key].qty + step
+      if (q <= 0) delete next[key]
+      else next[key] = { ...next[key], qty: q }
+      return next
+    })
+
+  // choosing a size moves the line to that size, merging with one already there
+  const pickSize = (key, size) =>
+    setCart((c) => {
+      const next = { ...c }
+      const l = next[key]
+      delete next[key]
+      const k = lineKey(l.id, size)
+      next[k] = { id: l.id, size, qty: (next[k]?.qty || 0) + l.qty }
       return next
     })
 
@@ -243,12 +268,12 @@ function Cart({ cart, setCart, onClose }) {
               <dd>EGP {egp(subtotal)}</dd>
             </div>
             <div>
-              <dt>Shipping</dt>
-              <dd className="cart__muted">At checkout</dd>
+              <dt>Shipping, outside Arish</dt>
+              <dd>{count ? `EGP ${DELIVERY.fee}` : '—'}</dd>
             </div>
             <div className="cart__total">
               <dt>Total</dt>
-              <dd>EGP {egp(subtotal)}</dd>
+              <dd>EGP {egp(subtotal + (count ? DELIVERY.fee : 0))}</dd>
             </div>
           </dl>
         </div>
@@ -284,7 +309,7 @@ function Cart({ cart, setCart, onClose }) {
           </button>
         </header>
 
-        {items.length === 0 ? (
+        {lines.length === 0 ? (
           <div className="cart__empty">
             <p>Your cart is empty.</p>
             <button className="cart__back" onClick={onClose}>
@@ -293,27 +318,38 @@ function Cart({ cart, setCart, onClose }) {
           </div>
         ) : (
           <ul className="cart__list">
-            {items.map((p) => (
-              <li key={p.id} className="cart__item">
+            {lines.map(({ key, p, size, qty }) => (
+              <li key={key} className="cart__item">
                 <div className="cart__thumb">
                   <img src={p.image} alt="" draggable="false" />
                 </div>
                 <div className="cart__info">
-                  <p className="cart__name">{p.label}</p>
+                  <p className="cart__name">
+                    <a href={href.product(p.id)} onClick={onClose}>{p.label}</a>
+                  </p>
                   <p className="cart__unit">EGP {p.price}</p>
+                  <label className={`cart__size ${size ? '' : 'is-missing'}`}>
+                    <span>Size</span>
+                    <select value={size || ''} onChange={(e) => pickSize(key, e.target.value)}>
+                      {!size && <option value="" disabled>Choose</option>}
+                      {p.sizes.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
                   <div className="cart__qty">
-                    <button onClick={() => change(p.id, -1)} aria-label={`One less ${p.label}`}>
+                    <button onClick={() => change(key, -1)} aria-label={`One less ${p.label}`}>
                       −
                     </button>
-                    <span aria-live="polite">{cart[p.id]}</span>
-                    <button onClick={() => change(p.id, 1)} aria-label={`One more ${p.label}`}>
+                    <span aria-live="polite">{qty}</span>
+                    <button onClick={() => change(key, 1)} aria-label={`One more ${p.label}`}>
                       +
                     </button>
                   </div>
                 </div>
                 <div className="cart__line">
-                  <p className="cart__lineTotal">EGP {egp(toNumber(p.price) * cart[p.id])}</p>
-                  <button className="cart__remove" onClick={() => change(p.id, -cart[p.id])}>
+                  <p className="cart__lineTotal">EGP {egp(toNumber(p.price) * qty)}</p>
+                  <button className="cart__remove" onClick={() => change(key, -qty)}>
                     Remove
                   </button>
                 </div>
@@ -328,20 +364,8 @@ function Cart({ cart, setCart, onClose }) {
 
 // ---------- Category rows: text on one side, a looping clip on the other ----------
 // Mock-up content: the clips and wording are stand-ins until the real ones arrive.
-const CATEGORIES = [
-  {
-    id: 'shoes',
-    name: 'Shoes',
-    line: 'Jordan, Nike, New Balance, Puma and Onitsuka.',
-    count: `${PRODUCTS.length} pairs`,
-  },
-  { id: 'socks', name: 'Socks', line: 'Crew and ankle socks.', count: 'New in' },
-]
-// card labels from the user's "Shop the collection" design
-const CATEGORY_LABELS = { shoes: 'Footwear', socks: 'The details' }
-
 // A muted clip that only plays while it is on screen
-function Clip({ src, poster }) {
+export function Clip({ src, poster }) {
   const ref = useRef(null)
   useEffect(() => {
     const v = ref.current
@@ -364,7 +388,7 @@ const PROMISES = [
 ]
 
 // Each column reveals once when it scrolls in and stays; nothing replays on scroll back
-function Promises() {
+export function Promises() {
   const ref = useRef(null)
   useEffect(() => {
     const cols = ref.current.querySelectorAll('.promise')
@@ -428,9 +452,9 @@ function CategoryRows() {
       </div>
       <div className="shop__grid">
         {CATEGORIES.map((c, i) => (
-          <a key={c.id} id={c.id} className={`shop-card shop-card--${c.id}`} href={`#${c.id}`}>
+          <a key={c.id} className={`shop-card shop-card--${c.id}`} href={href.category(c.id)}>
             <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
-            <span className="shop-card__label">0{i + 1} / {CATEGORY_LABELS[c.id]}</span>
+            <span className="shop-card__label">0{i + 1} / {c.label}</span>
             <span className="shop-card__body">
               <span className="shop-card__name">{c.name}</span>
               <span className="shop-card__foot">
@@ -461,15 +485,15 @@ function Footer() {
       <nav className="footer__cols" aria-label="Footer">
         <div>
           <h3>Shop</h3>
-          <a href="#shoes">Shoes</a>
-          <a href="#socks">Socks</a>
+          <a href={href.category('shoes')}>Shoes</a>
+          <a href={href.category('socks')}>Socks</a>
         </div>
         <div>
           <h3>Help</h3>
-          <a href="#track">Track order</a>
-          <a href="#sizes">Size guide</a>
-          <a href="#shipping">Shipping and returns</a>
-          <a href="#contact">Contact</a>
+          <a href={href.help('contact')}>Track order</a>
+          <a href={href.help('sizes')}>Size guide</a>
+          <a href={href.help('shipping')}>Shipping and returns</a>
+          <a href={href.help('contact')}>Contact</a>
         </div>
         <div>
           <h3>Showroom</h3>
@@ -483,9 +507,9 @@ function Footer() {
       </nav>
       <div className="footer__base">
         <span>© {new Date().getFullYear()} VELEN</span>
-        <a href="#about">About</a>
+        <span>A class above.</span>
       </div>
-      {/* the wordmark runs edge to edge and is cut off by the bottom of the page */}
+      {/* the wordmark runs edge to edge, with a strip of black under it */}
       <img className="footer__mark" src="img/logo-velen.svg" alt="" aria-hidden="true" />
     </footer>
   )
@@ -603,18 +627,18 @@ function Film() {
   )
 }
 
-export default function App() {
+// ---------- Home: the stand, the film, offers, the shop, the promise ----------
+function Home({ onAdd, header, showIntro }) {
   // shown: the product on the stand. leaving: the one sliding off, until its slide ends.
   // Next slides the current product off to the left and brings the new one in from the right;
   // previous does the opposite.
   // dir 'drop': the first product falls onto the stand when the site opens
   const [view, setView] = useState({ shown: 0, leaving: null, dir: 'drop', key: 0 })
-  const [intro, setIntro] = useState(true)
-  // cart: { [productId]: quantity }
-  const [cart, setCart] = useState({})
-  const [cartOpen, setCartOpen] = useState(false)
-  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0)
-  const endIntro = useCallback(() => setIntro(false), [])
+  const [intro, setIntro] = useState(showIntro)
+  const endIntro = useCallback(() => {
+    introPending = false
+    setIntro(false)
+  }, [])
 
   const go = useCallback((step) => {
     setView((v) => ({
@@ -627,7 +651,7 @@ export default function App() {
 
   // Load every product photo up front so a slide never waits on a download
   useEffect(() => {
-    PRODUCTS.forEach((item) => {
+    SHOES.forEach((item) => {
       const img = new Image()
       img.src = item.image
     })
@@ -693,14 +717,14 @@ export default function App() {
           {leaving != null && (
             <Product
               key={`out-${key}`}
-              item={PRODUCTS[leaving]}
+              item={SHOES[leaving]}
               motion={dir === 'next' ? 'out-left' : 'out-right'}
               onDone={clearLeaving}
             />
           )}
           <Product
             key={`in-${key}`}
-            item={PRODUCTS[shown]}
+            item={SHOES[shown]}
             motion={dir === 'drop' ? 'drop' : dir === 'next' ? 'in-right' : 'in-left'}
           />
         </div>
@@ -712,26 +736,75 @@ export default function App() {
             Keyed by product so it re-prints with each switch. */}
         <div className="wallprint" key={`price-${shown}`}>
           <p className="wallprint__price">
-            <span className="wallprint__cur">EGP</span> {PRODUCTS[shown].price}
+            <span className="wallprint__cur">EGP</span> {SHOES[shown].price}
           </p>
-          <button className="wallprint__add" onClick={() => setCart((c) => ({ ...c, [PRODUCTS[shown].id]: (c[PRODUCTS[shown].id] || 0) + 1 }))}>
+          <button className="wallprint__add" onClick={() => onAdd(SHOES[shown].id, null)}>
             Add to cart
           </button>
         </div>
 
         <Arrow dir="left" onClick={() => go(-1)} />
         <Arrow dir="right" onClick={() => go(1)} />
-        <p className="sr-only" aria-live="polite">{PRODUCTS[shown].label}, {shown + 1} of {N}</p>
+        <p className="sr-only" aria-live="polite">{SHOES[shown].label}, {shown + 1} of {N}</p>
       </section>
-      <Header cartCount={cartCount} onCart={() => setCartOpen(true)} />
-      {cartOpen && <Cart cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} />}
+      {header}
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
     <Offers />
     <CategoryRows />
     <Promises />
-    <Footer />
+    </>
+  )
+}
+
+// The intro plays once, and only when the site is opened on the home page
+let introPending = !window.location.hash.replace(/^#\/?/, '')
+
+export default function App() {
+  const route = useRoute()
+  const [cart, setCart] = useState({})
+  const [cartOpen, setCartOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const cartCount = Object.values(cart).reduce((n, l) => n + l.qty, 0)
+  const closeCart = useCallback(() => setCartOpen(false), [])
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  const add = useCallback((id, size) => {
+    setCart((c) => {
+      const k = lineKey(id, size)
+      return { ...c, [k]: { id, size, qty: (c[k]?.qty || 0) + 1 } }
+    })
+  }, [])
+
+  // a new page closes anything that was open over the last one
+  useEffect(() => {
+    setMenuOpen(false)
+    setCartOpen(false)
+  }, [route.page, route.id])
+
+  const home = route.page === 'home'
+  const header = (
+    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home} />
+  )
+
+  return (
+    <>
+      {home ? (
+        <Home key="home" onAdd={add} header={header} showIntro={introPending} />
+      ) : (
+        <>
+          {header}
+          <main className="inner" key={`${route.page}-${route.id}`}>
+            {route.page === 'category' && <CategoryPage id={route.id} />}
+            {route.page === 'product' && <ProductPage id={route.id} onAdd={add} onOpenCart={() => setCartOpen(true)} />}
+            {route.page === 'help' && <HelpPage section={route.id} />}
+          </main>
+        </>
+      )}
+      <Footer />
+      {menuOpen && <Menu onClose={closeMenu} route={route} />}
+      {cartOpen && <Cart cart={cart} setCart={setCart} onClose={closeCart} />}
     </>
   )
 }
