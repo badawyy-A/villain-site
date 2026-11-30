@@ -1793,3 +1793,133 @@ img {
 @media (max-width: 760px) {
   .footer__cols { grid-template-columns: 1fr 1fr; }
 }
+
+/* =========================================================
+   The VELEN promise: four short promises between the film
+   and the category rows. Anton titles (same voice as the
+   category names), Inter body, one marker ring on ORIGINAL.
+   ========================================================= */
+.promises {
+  background: #f1ece4;
+  color: #0d0c0b;
+  padding: 64px 96px 72px;
+}
+.promises__eyebrow {
+  margin: 0;
+  font: 500 13px/1 'Inter', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.promises__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 40px;
+}
+.promise {
+  min-width: 0;
+  padding: 8px 28px 28px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 0.75, 0.25, 1) calc(var(--i) * 90ms),
+    transform 700ms cubic-bezier(0.22, 0.75, 0.25, 1) calc(var(--i) * 90ms),
+    background-color 200ms ease;
+}
+.promise.is-in { opacity: 1; transform: none; }
+.promise:first-child { padding-left: 0; }
+.promise:last-child { padding-right: 0; }
+.promise + .promise { border-left: 1px solid rgba(13, 12, 11, 0.18); }
+.promise__n {
+  margin: 0 0 28px;
+  font: 400 96px/0.85 'Anton', sans-serif;
+  letter-spacing: -0.035em;
+}
+.promise__title {
+  margin: 0 0 16px;
+  font: 400 40px/1 'Anton', sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.promise__line {
+  max-width: 30ch;
+  margin: 0;
+  font: 400 17px/1.48 'Inter', sans-serif;
+  letter-spacing: -0.015em;
+}
+.promise__pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 600 12px/1.2 'Inter', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The ring around ORIGINAL draws itself once, after the column lands */
+.promise__mark { position: relative; display: inline-block; }
+.promise__mark span { position: relative; }
+.promise__mark svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% + 30px);
+  height: calc(100% + 26px);
+  overflow: visible;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.promise__mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.35, 1) 450ms;
+}
+.promise.is-in .promise__mark path { stroke-dashoffset: 0; }
+
+/* Where some titles wrap to two lines, give every title two lines so the
+   body text starts on one line across all four columns */
+@media (min-width: 761px) and (max-width: 1760px) {
+  .promise__title { min-height: 2em; }
+}
+
+@media (hover: hover) {
+  .promise:hover { background-color: #e7cfaa; }
+}
+
+/* Phones: a compact list, number on the left, so the section stays short
+   to scroll past. Each row reveals on its own as it comes in. */
+@media (max-width: 760px) {
+  .promises { padding: 44px 24px 24px; }
+  .promises__grid { display: block; margin-top: 22px; }
+  .promise,
+  .promise:first-child,
+  .promise:last-child {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    padding: 22px 0 24px;
+    transform: translateY(16px);
+    transition-delay: 0ms;
+  }
+  .promise.is-in { transform: none; }
+  .promise + .promise { border-left: 0; border-top: 1px solid rgba(13, 12, 11, 0.18); }
+  .promise__n { margin: 0; font-size: 40px; line-height: 0.9; }
+  .promise__title { margin-bottom: 8px; font-size: 28px; }
+  .promise__line { font-size: 15px; }
+  .promise__pay { margin-top: 12px; }
+  .promise__mark svg { width: calc(100% + 22px); height: calc(100% + 18px); }
+  .promise__mark path { transition-delay: 300ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promise { opacity: 1; transform: none; transition: background-color 200ms ease; }
+  .promise__mark path { stroke-dashoffset: 0; transition: none; }
+}

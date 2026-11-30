@@ -353,6 +353,60 @@ function Clip({ src, poster }) {
   return <video ref={ref} className="row__video" src={src} poster={poster} muted loop playsInline preload="none" />
 }
 
+// The four promises, between the film and the categories (Figma Make layout)
+const PROMISES = [
+  { n: '01', title: 'Original', line: 'Every pair is authentic, or your money back.', mark: true },
+  { n: '02', title: 'Delivery across Egypt', line: '3 days anywhere outside Arish. 60 EGP shipping.' },
+  { n: '03', title: 'Pay your way', line: 'Choose the payment method that works for you.', pay: ['InstaPay', 'Vodafone Cash'] },
+  { n: '04', title: 'Check before you keep', line: "Inspect your pair at the door. Don't like it? Don't take it." },
+]
+
+// Each column reveals once when it scrolls in and stays; nothing replays on scroll back
+function Promises() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const cols = ref.current.querySelectorAll('.promise')
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target) }
+      }),
+      { threshold: 0.2, rootMargin: '0px 0px -8% 0px' }
+    )
+    cols.forEach((c) => io.observe(c))
+    return () => io.disconnect()
+  }, [])
+  return (
+    <section className="promises" ref={ref} aria-labelledby="promises-title">
+      <h2 className="promises__eyebrow" id="promises-title">The VELEN promise</h2>
+      <div className="promises__grid">
+        {PROMISES.map((p, i) => (
+          <article className="promise" key={p.n} style={{ '--i': i }}>
+            <p className="promise__n" aria-hidden="true">{p.n}</p>
+            <div className="promise__body">
+              <h3 className="promise__title">
+                {p.mark ? (
+                  <span className="promise__mark">
+                    <svg viewBox="0 0 240 112" preserveAspectRatio="none" aria-hidden="true">
+                      <path pathLength="1" d="M8 59C8 18 43 7 119 6c79-1 112 14 113 50 1 36-37 49-113 50C43 107 6 94 8 59Z" />
+                    </svg>
+                    <span>{p.title}</span>
+                  </span>
+                ) : p.title}
+              </h3>
+              <p className="promise__line">{p.line}</p>
+              {p.pay && (
+                <ul className="promise__pay" aria-label="Accepted payment methods">
+                  {p.pay.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // Layout from the Figma Make design: the whole text half is one link into the
 // category; the other half is the category's clip. Rows alternate sides.
 function CategoryRows() {
@@ -642,6 +696,7 @@ export default function App() {
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
+    <Promises />
     <CategoryRows />
     <Footer />
     </>
