@@ -2112,8 +2112,9 @@ img {
   .promise:hover .promise__mark path { stroke-dashoffset: 0; }
 }
 @media (hover: none) {
-  .promise__mark path { transition-duration: 900ms; transition-delay: 350ms; }
-  .promise.is-in .promise__mark path { stroke-dashoffset: 0; }
+  .promise__mark path { transition-duration: 800ms; }
+  .promise.is-on .promise__mark path { stroke-dashoffset: 0; }
+  .promise { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 /* Where some titles wrap to two lines, give every title two lines so the
@@ -2124,6 +2125,17 @@ img {
 
 @media (hover: hover) {
   .promise:hover { background-color: #e7cfaa; }
+}
+
+/* Tablets: two by two, so the titles have room */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .promises { padding: 56px 48px 64px; }
+  .promises__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+  .promise { padding-top: 28px; padding-bottom: 36px; }
+  .promise:nth-child(3) { border-left: 0; }
+  .promise:nth-child(n + 3) { border-top: 1px solid rgba(13, 12, 11, 0.18); }
+  .promise__n { font-size: 80px; }
+  .promise__title { font-size: 40px; min-height: 0; }
 }
 
 /* Phones: a compact list, number on the left, so the section stays short
