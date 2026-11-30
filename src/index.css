@@ -1871,6 +1871,26 @@ img {
 }
 
 
+/* Offers (placeholder): the promise section's cream, one large word */
+.offers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(72svh, 640px);
+  padding: 64px 56px;
+  background: #f1ece4;
+  color: #0d0c0b;
+}
+.offers__word {
+  margin: 0;
+  font: 400 clamp(96px, 19vw, 340px)/0.85 'Anton', sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .offers { min-height: 44svh; padding: 48px 16px; }
+}
+
 /* =========================================================
    Shop the collection (the user's design): one screen tall on black,
    label bars above and below, a wide Shoes card and a narrower Socks card.

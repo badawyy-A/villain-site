@@ -407,6 +407,15 @@ function Promises() {
   )
 }
 
+// Placeholder for the offers section until the real offers are ready
+function Offers() {
+  return (
+    <section className="offers" aria-labelledby="offers-title">
+      <h2 className="offers__word" id="offers-title">Offers</h2>
+    </section>
+  )
+}
+
 // Layout from the user's "Shop the collection" design: label bars above and
 // below, and one card per category with its clip filling it. Each card is a link.
 function CategoryRows() {
@@ -718,6 +727,7 @@ export default function App() {
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
+    <Offers />
     <CategoryRows />
     <Promises />
     <Footer />
