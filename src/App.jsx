@@ -488,7 +488,7 @@ function Footer() {
 // it only loads and plays while it is on screen.
 function Film() {
   const ref = useRef(null)
-  const [tall] = useState(() => window.matchMedia('(max-width: 640px)').matches)
+  const [tall] = useState(() => window.matchMedia('(orientation: portrait)').matches) // phones and upright tablets get the 9:16 cut
   // Browsers only let a page start sound after the visitor has clicked or tapped
   // somewhere on it (scrolling doesn't count). So the film tries to play with its
   // soundtrack; if the browser refuses, it plays muted and the sound button shows.
@@ -558,20 +558,19 @@ function Film() {
             playsInline
             preload="none"
           />
+            <button className="film__sound" onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                {muted ? (
+                  <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                ) : (
+                  <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                )}
+              </svg>
+            </button>
         </div>
       </div>
-      <div className="film__side">
-        <button className="film__sound" onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            {muted ? (
-              <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            ) : (
-              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            )}
-          </svg>
-        </button>
-      </div>
+      <div className="film__side" aria-hidden="true" />
     </section>
   )
 }
