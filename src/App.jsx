@@ -337,6 +337,8 @@ const CATEGORIES = [
   },
   { id: 'socks', name: 'Socks', line: 'Crew and ankle socks.', count: 'New in' },
 ]
+// card labels from the user's "Shop the collection" design
+const CATEGORY_LABELS = { shoes: 'Footwear', socks: 'The details' }
 
 // A muted clip that only plays while it is on screen
 function Clip({ src, poster }) {
@@ -405,44 +407,40 @@ function Promises() {
   )
 }
 
-// Layout from the Figma Make design: the whole text half is one link into the
-// category; the other half is the category's clip. Rows alternate sides.
+// Layout from the user's "Shop the collection" design: label bars above and
+// below, and one card per category with its clip filling it. Each card is a link.
 function CategoryRows() {
   return (
-    <div className="rows">
-      {CATEGORIES.map((c, i) => (
-        <section
-          key={c.id}
-          id={c.id}
-          className={`category-row${i % 2 ? ' category-row--flipped' : ''}`}
-          aria-labelledby={`${c.id}-title`}
-        >
-          <a className="category-panel" href={`#${c.id}`}>
-            <div className="panel-meta">
-              <span>0{i + 1}</span>
-              <span>{c.count}</span>
-            </div>
-            <div className="panel-content">
-              <h2 id={`${c.id}-title`} className={`category-name${c.name.length > 6 ? ' category-name--wide' : ''}`}>
-                {c.name}
-              </h2>
-              <p>{c.line}</p>
-              <span className="marker-cta">
-                <svg viewBox="0 0 260 64" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M5 8C62 3 196 6 254 4c2 15 0 35 2 50-67 6-185 1-250 5C3 43 7 24 5 8Z" />
-                </svg>
-                <span>
-                  Shop {c.name} <b aria-hidden="true">→</b>
+    <section className="shop" aria-labelledby="shop-title">
+      <div className="shop__bar">
+        <h2 id="shop-title">03 / Build your rotation</h2>
+        <span>The pairs. The finishing touches.</span>
+      </div>
+      <div className="shop__grid">
+        {CATEGORIES.map((c, i) => (
+          <a key={c.id} id={c.id} className={`shop-card shop-card--${c.id}`} href={`#${c.id}`}>
+            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
+            <span className="shop-card__label">0{i + 1} / {CATEGORY_LABELS[c.id]}</span>
+            <span className="shop-card__body">
+              <span className="shop-card__name">{c.name}</span>
+              <span className="shop-card__foot">
+                <span className="shop-card__line">{c.line}</span>
+                <span className="shop-card__cta">
+                  Shop {c.name}
+                  <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                    <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  </svg>
                 </span>
               </span>
-            </div>
+            </span>
           </a>
-          <div className="category-video">
-            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
-          </div>
-        </section>
-      ))}
-    </div>
+        ))}
+      </div>
+      <div className="shop__bar">
+        <span>Good style starts from the ground up.</span>
+        <span>A class above.</span>
+      </div>
+    </section>
   )
 }
 
