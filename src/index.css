@@ -1554,6 +1554,9 @@ img {
   height: 100%;
   object-fit: cover;
 }
+/* "Watch the film" opens full screen: show the real, uncropped film there */
+.film__video:fullscreen { object-fit: contain; background: #000; }
+.film__video:-webkit-full-screen { object-fit: contain; background: #000; }
 /* a soft shade on the left so the white type reads over bright sky */
 .film__box::after {
   content: '';
