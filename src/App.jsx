@@ -376,29 +376,7 @@ function Promises() {
     )
     cols.forEach((c) => io.observe(c))
 
-    // Touch screens have no hover, so one title at a time gets the ring: the
-    // promise crossing the middle of the screen, or the one the visitor taps.
-    const touch = window.matchMedia('(hover: none)').matches
-    let mid
-    const pick = (el) => cols.forEach((c) => c.classList.toggle('is-on', c === el))
-    const onTap = (e) => { const c = e.target.closest('.promise'); if (c) pick(c) }
-    if (touch) {
-      mid = new IntersectionObserver(
-        (entries) => {
-          const hit = entries.find((e) => e.isIntersecting)
-          if (hit) pick(hit.target)
-        },
-        { rootMargin: '-45% 0px -45% 0px' }
-      )
-      cols.forEach((c) => mid.observe(c))
-      ref.current.addEventListener('click', onTap)
-    }
-    const node = ref.current
-    return () => {
-      io.disconnect()
-      mid?.disconnect()
-      node.removeEventListener('click', onTap)
-    }
+    return () => io.disconnect()
   }, [])
   return (
     <section className="promises" ref={ref} aria-labelledby="promises-title">

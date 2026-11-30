@@ -2088,8 +2088,8 @@ img {
   text-transform: uppercase;
 }
 
-/* A hand-drawn ring around each title: drawn on hover with a mouse,
-   drawn once as the row scrolls in on touch screens */
+/* A hand-drawn ring around the titles: ORIGINAL always (below); with a
+   mouse, the other titles get one on hover and lose it when the mouse leaves */
 .promise__mark { position: relative; display: inline-block; }
 .promise__mark span { position: relative; }
 .promise__mark svg {
@@ -2115,11 +2115,10 @@ img {
 @media (hover: hover) {
   .promise:hover .promise__mark path { stroke-dashoffset: 0; }
 }
-@media (hover: none) {
-  .promise__mark path { transition-duration: 800ms; }
-  .promise.is-on .promise__mark path { stroke-dashoffset: 0; }
-  .promise { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-}
+/* ORIGINAL keeps its ring on every screen: drawn once as it scrolls in.
+   On phones and tablets nothing else gets one. */
+.promise:first-child .promise__mark path { transition-duration: 900ms; transition-delay: 350ms; }
+.promise:first-child.is-in .promise__mark path { stroke-dashoffset: 0; }
 
 /* Where some titles wrap to two lines, give every title two lines so the
    body text starts on one line across all four columns */
@@ -2168,5 +2167,5 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
   .promise { opacity: 1; transform: none; transition: background-color 200ms ease; }
-  .promise__mark path { stroke-dashoffset: 0; transition: none; }
+  .promise__mark path { transition: none; }
 }
