@@ -1558,89 +1558,153 @@ img {
 .film__sound:focus-visible { outline: 2px solid #f4f1ec; outline-offset: 3px; }
 
 /* =========================================================
-   Category rows. Editorial split like Aimé Leon Dore: the clip fills its
-   side edge to edge with no overlay or frame, the text is small and quiet,
-   set at the bottom of its panel. Sides alternate; clip takes the wider side.
+   Category rows, from the Figma Make design.
+   Text half: cream, the whole panel is a link; hover tints it beige.
+   Clip half: fills edge to edge, eases in slightly on hover.
    ========================================================= */
-.row {
+.category-row {
   display: grid;
-  grid-template-columns: 7fr 5fr;
-  height: min(88svh, 860px);
-  background: #f1ece4;
-  color: var(--ink);
-  border-top: 1px solid rgba(23, 21, 18, 0.12);
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 760px;
+  overflow: hidden;
+  background: #0d0c0b;
 }
-.row--flip { grid-template-columns: 5fr 7fr; }
-.row--flip .row__media { order: 2; }
-.row__media {
+.category-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 38px 44px 54px;
+  color: var(--ink);
+  background-color: #f1ece4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+/* faint plaster grain */
+.category-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+  content: '';
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.category-panel:hover,
+.category-panel:focus-visible { background-color: #e7cfaa; }
+.category-panel:focus-visible {
+  z-index: 2;
+  outline: 3px solid #57432f;
+  outline-offset: -3px;
+}
+.panel-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.panel-content {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.category-name {
+  margin: 0 0 13px;
+  font-family: Anton, 'Arial Narrow', sans-serif;
+  font-size: clamp(120px, 11.5vw, 168px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.78;
+  text-transform: uppercase;
+}
+.category-name--wide { font-size: clamp(108px, 9.5vw, 142px); }
+.panel-content p {
+  max-width: 500px;
+  margin: 0 0 38px;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+}
+/* same brush lettering as the price on the hero wall */
+.marker-cta {
+  position: relative;
+  display: grid;
+  min-width: 228px;
+  height: 58px;
+  place-items: center;
+  transform: rotate(-2deg);
+  color: var(--ink);
+  font-family: 'Edo SZ', 'Permanent Marker', cursive;
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.marker-cta svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+.marker-cta > span { position: relative; padding: 0 22px; }
+.marker-cta b {
+  display: inline-block;
+  margin-left: 4px;
+  font-family: Inter, sans-serif;
+  font-weight: 500;
+  transition: transform 180ms ease;
+}
+.category-panel:hover .marker-cta b,
+.category-panel:focus-visible .marker-cta b { transform: translateX(7px); }
+.category-video {
   position: relative;
   overflow: hidden;
-  background: #1a1612;
+  min-width: 0;
+  background: #0d0c0b;
 }
-.row__video {
+.category-video .row__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 800ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
-.row__text {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(24px, 3.4vw, 56px);
-}
-.row__meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(23, 21, 18, 0.55);
-  font-variant-numeric: tabular-nums;
-}
-.row__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-.row__title {
-  font-family: Anton, 'Arial Narrow', sans-serif;
-  font-weight: 400;
-  font-size: clamp(44px, 5vw, 84px);
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-.row__line {
-  max-width: 32ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: rgba(23, 21, 18, 0.7);
-}
-.row__link {
-  margin-top: 10px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1px;
-}
-.row__link:hover { text-decoration-thickness: 2px; }
-.row__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.category-row:hover .category-video .row__video { transform: scale(1.025); }
+.category-row--flipped .category-panel { grid-column: 2; grid-row: 1; }
+.category-row--flipped .category-video { grid-column: 1; grid-row: 1; }
 
-/* Phones: clip on top edge to edge, the caption sits under it */
 @media (max-width: 760px) {
-  .row, .row--flip { grid-template-columns: 1fr; height: auto; }
-  .row--flip .row__media { order: 0; }
-  .row__media { aspect-ratio: 4 / 5; }
-  .row__text { gap: 28px; padding: 22px 20px 40px; }
+  .category-row,
+  .category-row--flipped { display: flex; height: auto; flex-direction: column; }
+  .category-video,
+  .category-row--flipped .category-video { order: 1; width: 100%; aspect-ratio: 4 / 5; }
+  .category-panel,
+  .category-row--flipped .category-panel { order: 2; min-height: 430px; padding: 25px 22px 34px; }
+  .panel-meta { font-size: 10px; }
+  .category-name,
+  .category-name--wide { margin-bottom: 15px; font-size: clamp(64px, 18.5vw, 72px); line-height: 0.82; }
+  .panel-content p { margin-bottom: 29px; font-size: 14px; }
+  .marker-cta { min-width: 214px; height: 56px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-panel, .category-video .row__video, .marker-cta b { transition: none; }
 }
 
 /* =========================================================

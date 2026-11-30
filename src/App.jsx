@@ -354,28 +354,40 @@ function Clip({ src, poster }) {
   return <video ref={ref} className="row__video" src={src} poster={poster} muted loop playsInline preload="none" />
 }
 
+// Layout from the Figma Make design: the whole text half is one link into the
+// category; the other half is the category's clip. Rows alternate sides.
 function CategoryRows() {
   return (
     <div className="rows">
       {CATEGORIES.map((c, i) => (
-        <section key={c.id} id={c.id} className={`row ${i % 2 ? 'row--flip' : ''}`} aria-labelledby={`cat-${c.id}`}>
-          <div className="row__media">
-            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
-          </div>
-          <div className="row__text">
-            <p className="row__meta">
+        <section
+          key={c.id}
+          id={c.id}
+          className={`category-row${i % 2 ? ' category-row--flipped' : ''}`}
+          aria-labelledby={`${c.id}-title`}
+        >
+          <a className="category-panel" href={`#${c.id}`}>
+            <div className="panel-meta">
               <span>0{i + 1}</span>
               <span>{c.count}</span>
-            </p>
-            <div className="row__body">
-              <h2 id={`cat-${c.id}`} className="row__title">
+            </div>
+            <div className="panel-content">
+              <h2 id={`${c.id}-title`} className={`category-name${c.name.length > 6 ? ' category-name--wide' : ''}`}>
                 {c.name}
               </h2>
-              <p className="row__line">{c.line}</p>
-              <a className="row__link" href={`#${c.id}`}>
-                Shop {c.name.toLowerCase()}
-              </a>
+              <p>{c.line}</p>
+              <span className="marker-cta">
+                <svg viewBox="0 0 260 64" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M5 8C62 3 196 6 254 4c2 15 0 35 2 50-67 6-185 1-250 5C3 43 7 24 5 8Z" />
+                </svg>
+                <span>
+                  Shop {c.name} <b aria-hidden="true">→</b>
+                </span>
+              </span>
             </div>
+          </a>
+          <div className="category-video">
+            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
           </div>
         </section>
       ))}
