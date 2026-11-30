@@ -1516,113 +1516,117 @@ img {
   pointer-events: none;
 }
 
-/* ---------- The film (Figma Make layout) ----------
-   The film takes the full screen height (only 8px of black above and below)
-   and is never cropped. Whatever width is left over becomes the black side
-   margins, which hold the caption (left) and the sound button (right).
-   Landscape screens get the 16:9 cut, upright ones (phones, tablets) 9:16. */
+/* ---------- The film (the user's "Film transition" design) ----------
+   One screen tall on black: a label bar, the film filling a wide box, and a
+   second label bar. Headline, line and links sit over the film's left side. */
 .film {
-  --gap: 8px;    /* black above and below the frame */
-  --mat: 12px;   /* frame padding + border, both sides together */
-  --side: 128px; /* the two side margins together, at the least */
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   height: var(--screen, 100svh);
-  padding: var(--gap) 0;
+  min-height: 560px;
+  padding: 0 56px;
   background: #0d0c0b;
-  color: #f1ece4;
+  color: #f4f1ec;
 }
-.film__caption {
-  justify-self: center;
-  margin: 0;
-  font: 400 15px/1 'Edo SZ', 'Permanent Marker', cursive;
-  letter-spacing: 0.06em;
+.film__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  height: 76px;
+  flex: none;
+  font: 400 12px/1.2 'Inter', sans-serif;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  opacity: 0.72;
 }
-.film__stage { display: flex; justify-content: center; min-width: 0; }
-.film__frame {
-  width: min(
-    calc((var(--screen, 100svh) - 2 * var(--gap) - var(--mat)) * 1.7778 + var(--mat)),
-    calc(100vw - var(--side))
-  );
-  padding: 5px;
+.film__bar:last-child { height: 64px; }
+.film__box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   background: #050504;
-  border: 1px solid rgba(241, 236, 228, 0.32);
-  transition: border-color 0.25s var(--ease);
 }
-.film--9x16 .film__frame {
-  width: min(
-    calc((var(--screen, 100svh) - 2 * var(--gap) - var(--mat)) * 0.5625 + var(--mat)),
-    calc(100vw - var(--side))
-  );
-}
-.film__frame:hover { border-color: rgba(241, 236, 228, 0.72); }
 .film__video {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  background: #050504;
+  height: 100%;
+  object-fit: cover;
 }
-.film--9x16 .film__video { aspect-ratio: 9 / 16; }
-.film__frame { position: relative; }
-/* The button lives in the frame but sits centred in the right-hand margin:
-   frame edge + half the margin ((100vw - frame) / 2 / 2) */
+/* a soft shade on the left so the white type reads over bright sky */
+.film__box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 7, 6, 0.5) 0%, rgba(8, 7, 6, 0.18) 45%, transparent 70%);
+}
+.film__copy {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 8%, 72px) 0 clamp(24px, 6%, 40px);
+}
+.film__title {
+  margin: 0;
+  font: 400 clamp(48px, 6.4vw, 124px)/0.98 'Anton', sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #f7f3ec;
+}
+.film__line {
+  margin: auto 0 0;
+  font: 400 15px/1.4 'Inter', sans-serif;
+}
+.film__watch,
+.film__sound {
+  border: 0;
+  padding: 6px 0;
+  background: none;
+  color: inherit;
+  font: 400 12px/1 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.film__watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin-top: clamp(28px, 5vh, 56px);
+}
+.film__watch svg { transition: transform 0.25s var(--ease); }
+.film__watch:hover svg { transform: translate(2px, -2px); }
 .film__sound {
   position: absolute;
-  top: 50%;
-  left: calc(100% + (100vw - 100%) / 4 - 24px);
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid rgba(244, 241, 236, 0.55);
-  background: transparent;
-  color: #f4f1ec;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: border-color 0.25s var(--ease);
+  z-index: 1;
+  right: 70px;
+  bottom: clamp(24px, 4.5%, 34px);
 }
-.film__sound:hover { border-color: #f4f1ec; }
-.film__sound:focus-visible { outline: 2px solid #f4f1ec; outline-offset: 3px; }
+.film__watch:hover,
+.film__sound:hover { text-decoration: underline; text-underline-offset: 4px; }
+.film__watch:focus-visible,
+.film__sound:focus-visible { outline: 2px solid #f4f1ec; outline-offset: 4px; }
 
-/* Phones are taller than 9:16, so the film runs the full width (6px of black
-   each side) and the spare height above and below holds caption and button */
-@media (max-aspect-ratio: 5/8) {
-  .film {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 6px;
-  }
-  .film__caption {
-    align-self: flex-start;
-    margin: 0 0 12px 4px;
-    font-size: 13px;
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
-  .film__stage { width: 100%; }
-  .film--9x16 .film__frame {
-    width: min(100%, calc((var(--screen, 100svh) - 44px - var(--mat)) * 0.5625 + var(--mat)));
-  }
-  .film__side { display: none; }
-  /* no side margin on a phone, so the button sits on the film's corner */
-  .film__sound {
-    top: auto;
-    left: auto;
-    right: 14px;
-    bottom: 14px;
-    transform: none;
-    width: 44px;
-    height: 44px;
-    background: rgba(13, 12, 11, 0.28);
+/* Phones and upright tablets: the 9:16 cut, tighter margins, labels stacked
+   short, headline scaled down */
+@media (max-width: 760px), (orientation: portrait) {
+  .film { padding: 0 16px; }
+  .film__bar { height: 56px; font-size: 10.5px; }
+  .film__bar:last-child { height: 52px; }
+  .film__copy { left: 20px; right: 20px; padding: 32px 0 24px; }
+  .film__title { font-size: clamp(40px, 11.5vw, 84px); }
+  .film__line { font-size: 14px; max-width: 26ch; }
+  .film__watch { margin-top: 20px; }
+  .film__sound { right: 20px; bottom: 30px; }
+  .film__box::after {
+    background: linear-gradient(180deg, rgba(8, 7, 6, 0.45) 0%, transparent 38%, transparent 62%, rgba(8, 7, 6, 0.45) 100%);
   }
 }
 

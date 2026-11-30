@@ -521,7 +521,7 @@ function Film() {
     io.observe(v)
     // the first click or tap anywhere unlocks sound; if the film is on screen, turn it on
     const unlock = (e) => {
-      if (e.target.closest?.('.film__sound')) return // the sound button handles itself
+      if (e.target.closest?.('.film__sound, .film__watch')) return // these buttons handle themselves
       if (inView.current && v.muted && !userChose.current) start()
     }
     window.addEventListener('pointerdown', unlock)
@@ -541,36 +541,56 @@ function Film() {
     if (v.paused) v.play().catch(() => {})
   }
 
+  // "Watch the film": the whole film, from the start, with sound, full screen.
+  // Full screen shows it uncropped, since the section crops it to its box.
+  const watch = () => {
+    const v = ref.current
+    userChose.current = true
+    v.currentTime = 0
+    v.muted = false
+    setMuted(false)
+    v.play().catch(() => {})
+    if (v.requestFullscreen) v.requestFullscreen().catch(() => {})
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen() // iPhone Safari
+  }
+
   const kind = tall ? '9x16' : '16x9'
-  // Figma Make layout: the film sits whole in a thin cream frame on black, with
-  // a caption in the left margin and the sound button in the right one.
+  // Layout from the user's "Film transition" design: labels above and below,
+  // the film filling a wide box, headline and links laid over it.
   return (
-    <section className={`film film--${kind}`} aria-label="VELEN film">
-      <p className="film__caption" aria-hidden="true">A VELEN film</p>
-      <div className="film__stage">
-        <div className="film__frame">
-          <video
-            ref={ref}
-            className="film__video"
-            src={`video/film-${kind}.mp4`}
-            poster={`video/poster-${kind}.jpg`}
-            loop
-            playsInline
-            preload="none"
-          />
-            <button className="film__sound" onClick={toggle} aria-label={muted ? 'Turn sound on' : 'Turn sound off'} aria-pressed={!muted}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                {muted ? (
-                  <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                ) : (
-                  <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                )}
-              </svg>
-            </button>
-        </div>
+    <section className={`film film--${kind}`} aria-labelledby="film-title">
+      <div className="film__bar">
+        <span>01 / A VELEN film</span>
+        <span>From the showroom to the streets</span>
       </div>
-      <div className="film__side" aria-hidden="true" />
+      <div className="film__box">
+        <video
+          ref={ref}
+          className="film__video"
+          src={`video/film-${kind}.mp4`}
+          poster={`video/poster-${kind}.jpg`}
+          loop
+          playsInline
+          preload="none"
+        />
+        <div className="film__copy">
+          <h2 className="film__title" id="film-title">Off the stand.<br />Into the street.</h2>
+          <p className="film__line">A different perspective. The same obsession.</p>
+          <button className="film__watch" onClick={watch}>
+            Watch the film
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+              <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+          </button>
+        </div>
+        <button className="film__sound" onClick={toggle} aria-pressed={!muted}>
+          {muted ? 'Sound off' : 'Sound on'}
+        </button>
+      </div>
+      <div className="film__bar">
+        <span>The culture continues below</span>
+        <span>VELEN / 001</span>
+      </div>
     </section>
   )
 }
