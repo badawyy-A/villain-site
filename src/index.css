@@ -1627,6 +1627,244 @@ img {
 }
 
 /* =========================================================
+   Category rows, from the Figma Make design.
+   Text half: cream, the whole panel is a link; hover tints it beige.
+   Clip half: fills edge to edge, eases in slightly on hover.
+   ========================================================= */
+.category-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 760px;
+  overflow: hidden;
+  background: #0d0c0b;
+}
+.category-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 38px 44px 54px;
+  color: var(--ink);
+  background-color: #e7cfaa;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+/* faint plaster grain */
+.category-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+  content: '';
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.category-panel:hover,
+.category-panel:focus-visible { background-color: #dcc09a; }  /* a shade deeper, from the stand light */
+.category-panel:focus-visible {
+  z-index: 2;
+  outline: 3px solid #57432f;
+  outline-offset: -3px;
+}
+.panel-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.panel-content {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.category-name {
+  margin: 0 0 13px;
+  font-family: Anton, 'Arial Narrow', sans-serif;
+  font-size: clamp(120px, 11.5vw, 168px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.78;
+  text-transform: uppercase;
+}
+.category-name--wide { font-size: clamp(108px, 9.5vw, 142px); }
+.panel-content p {
+  max-width: 500px;
+  margin: 0 0 38px;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
+}
+/* same brush lettering as the price on the hero wall */
+.marker-cta {
+  position: relative;
+  display: grid;
+  min-width: 228px;
+  height: 58px;
+  place-items: center;
+  transform: rotate(-2deg);
+  color: var(--ink);
+  font-family: 'Edo SZ', 'Permanent Marker', cursive;
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.marker-cta svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  vector-effect: non-scaling-stroke;
+}
+.marker-cta > span { position: relative; padding: 0 22px; }
+.marker-cta b {
+  display: inline-block;
+  margin-left: 4px;
+  font-family: Inter, sans-serif;
+  font-weight: 500;
+  transition: transform 180ms ease;
+}
+.category-panel:hover .marker-cta b,
+.category-panel:focus-visible .marker-cta b { transform: translateX(7px); }
+.category-video {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  background: #0d0c0b;
+}
+.category-video .row__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 800ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.category-row:hover .category-video .row__video { transform: scale(1.025); }
+/* Inner-edge overlay on the category clips: the edges of the box go soft and
+   darker, with a faint light line on the inside edge like glass. The centre,
+   where the product is, stays clear. */
+.category-video::before,
+.category-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.category-video::before {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 62%, #000 100%);
+  mask: radial-gradient(ellipse 72% 70% at 50% 50%, transparent 62%, #000 100%);
+}
+.category-video::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 236, 0.16),
+    inset 0 0 90px 24px rgba(13, 12, 11, 0.42);
+  /* a light black wash over the whole clip, plus the faint sheen from the top-left */
+  background:
+    linear-gradient(160deg, rgba(255, 248, 236, 0.07) 0%, transparent 38%),
+    rgba(13, 12, 11, 0.22);
+}
+.category-row--flipped .category-panel { grid-column: 2; grid-row: 1; }
+.category-row--flipped .category-video { grid-column: 1; grid-row: 1; }
+
+@media (max-width: 760px) {
+  .category-row,
+  .category-row--flipped { display: flex; height: auto; flex-direction: column; }
+  .category-video,
+  .category-row--flipped .category-video { order: 1; width: 100%; aspect-ratio: 4 / 5; }
+  .category-panel,
+  .category-row--flipped .category-panel { order: 2; min-height: 430px; padding: 25px 22px 34px; }
+  .panel-meta { font-size: 10px; }
+  .category-name,
+  .category-name--wide { margin-bottom: 15px; font-size: clamp(64px, 18.5vw, 72px); line-height: 0.82; }
+  .panel-content p { margin-bottom: 29px; font-size: 14px; }
+  .marker-cta { min-width: 214px; height: 56px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-panel, .category-video .row__video, .marker-cta b { transition: none; }
+}
+
+/* =========================================================
+   Footer. Black; links in the same small tracked caps as the rest,
+   and a giant VELEN wordmark run edge to edge, cut by the page bottom.
+   ========================================================= */
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: #0d0c0b;
+  color: #f1ece4;
+  padding: clamp(48px, 8vh, 88px) clamp(20px, 3.4vw, 56px) 0;
+}
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.footer__cols div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.footer__cols h3 {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 228, 0.5);
+}
+.footer__cols a,
+.footer__cols p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #f1ece4;
+  text-decoration: none;
+}
+.footer__cols a:hover,
+.footer__base a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer__base {
+  margin-top: clamp(40px, 7vh, 72px);
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 228, 0.5);
+}
+.footer__base a { color: inherit; text-decoration: none; }
+.footer__mark {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(16px, 2vw, 28px);
+  margin-bottom: -4.5%;
+  filter: invert(0.94);
+}
+@media (max-width: 760px) {
+  .footer__cols { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* =========================================================
    The VELEN promise: four short promises between the film
    and the category rows. Anton titles (same voice as the
    category names), Inter body, one marker ring on ORIGINAL.
