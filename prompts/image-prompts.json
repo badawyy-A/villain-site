@@ -82,51 +82,59 @@
     }
   },
   "wall_prints": {
-    "note": "Spray-paint prints for the wall, in the style of the smiley. Use the smiley on white (public/img/smiley.webp placed on #FFFFFF) as the reference. Generated on white, then turned into a black mask so the wall shows through.",
+    "note": "Spray-paint prints for the offers wall, in the style of the smiley. Send the template with {subject} filled in, with the smiley on white (public/img/smiley.webp on #FFFFFF) attached as the reference. They come out on white and are turned into black masks with prompts/print_mask.py, so the wall shows through the paint.",
     "template": "Black spray paint graffiti on a plain white wall: {subject} Same hand and style as the reference smiley: matte black aerosol paint, slightly fuzzy overspray edges, a few drips running down, a fine speckle of spray around the strokes. Only black paint and nothing else: no colour, no wall texture, no shadow, no frame, no other marks. Pure flat white background (#FFFFFF), the artwork centred with a wide empty margin on every side. Seen straight on, flat, high resolution.",
     "items": [
       {
         "id": "print-class-above",
         "file": "public/img/prints/print-class-above.webp",
-        "aspect_ratio": "4:1",
-        "subject": "The words \"A CLASS ABOVE\" sprayed through a cut stencil in bold capital letters on one line, with the small stencil bridges visible in the letters, light overspray around them."
+        "aspect_ratio": "16:9",
+        "subject": "The words \"A CLASS ABOVE\" sprayed through a cut stencil in bold capital letters on one line, with the small stencil bridges visible in the letters, light overspray around them.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-crown",
         "file": "public/img/prints/print-crown.webp",
-        "aspect_ratio": "1:1",
-        "subject": "A simple hand-drawn crown outline with three points, drawn in one confident thick line, two drips falling from its base."
+        "aspect_ratio": "16:9",
+        "subject": "A simple hand-drawn crown outline with three points, drawn in one confident thick line, two drips falling from its base.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-lightning",
         "file": "public/img/prints/print-lightning.webp",
-        "aspect_ratio": "2:3",
-        "subject": "A single jagged lightning bolt, filled in solid, with drips running down from its lower edges."
+        "aspect_ratio": "16:9",
+        "subject": "A single jagged lightning bolt, filled in solid, with drips running down from its lower edges.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-new-arrow",
         "file": "public/img/prints/print-new-arrow.webp",
-        "aspect_ratio": "2:3",
-        "subject": "The word \"NEW\" sprayed by hand in capital letters, with a thick hand-drawn arrow underneath it pointing straight down."
+        "aspect_ratio": "16:9",
+        "subject": "The word \"NEW\" sprayed by hand in capital letters, with a thick hand-drawn arrow underneath it pointing straight down.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-original",
         "file": "public/img/prints/print-original.webp",
-        "aspect_ratio": "1:1",
-        "subject": "A round stamp-like stencil with the words \"100% ORIGINAL\" running around the circle and a small star in the middle, sprayed through the stencil."
+        "aspect_ratio": "16:9",
+        "subject": "A round stamp-like stencil with the words \"100% ORIGINAL\" running around the circle and a small star in the middle, sprayed through the stencil.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-sneaker",
         "file": "public/img/prints/print-sneaker.webp",
-        "aspect_ratio": "4:3",
-        "subject": "A quick outline drawing of a generic high-top sneaker in side view, drawn with one thick sprayed line, no logos and no brand marks, a couple of drips falling from the sole."
+        "aspect_ratio": "16:9",
+        "subject": "A quick outline drawing of a generic high-top sneaker in side view, drawn with one thick sprayed line, no logos and no brand marks, a couple of drips falling from the sole.",
+        "status": "in use on the offers wall"
       },
       {
         "id": "print-tag-velen",
         "file": "public/img/prints/print-tag-velen.webp",
         "aspect_ratio": "16:9",
-        "subject": "The word \"VELEN\" written as one bold hand-sprayed graffiti tag in tall condensed capital letters, spelled exactly V, E, L, E, N, with no other letters."
+        "subject": "The word \"VELEN\" written as one bold hand-sprayed graffiti tag in tall condensed capital letters, spelled exactly V, E, L, E, N, with no other letters.",
+        "status": "in use on the offers wall"
       }
-    ]
+    ],
+    "made_with": "Gemini app, 16:9 output, 2026-12-04"
   }
 }

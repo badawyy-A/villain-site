@@ -31,6 +31,20 @@ function slotsFor(offer) {
   ]
 }
 
+// Spray paint on the wall (public/img/prints, black masks made from the Gemini
+// prompts in prompts/image-prompts.json). ar is width / height of each mask.
+// Where each one sits is in the CSS, per screen type.
+const PRINTS = [
+  { id: 'crown', src: 'img/prints/print-crown.webp', ar: 800 / 795 },
+  { id: 'tag', src: 'img/prints/print-tag-velen.webp', ar: 800 / 586 },
+  { id: 'original', src: 'img/prints/print-original.webp', ar: 761 / 800 },
+  { id: 'lightning', src: 'img/prints/print-lightning.webp', ar: 544 / 800 },
+  { id: 'class', src: 'img/prints/print-class-above.webp', ar: 800 / 241 },
+  { id: 'smiley', src: 'img/smiley.webp', ar: 1014 / 986 },
+  { id: 'sneaker', src: 'img/prints/print-sneaker.webp', ar: 800 / 602 },
+  { id: 'new', src: 'img/prints/print-new-arrow.webp', ar: 796 / 800 },
+]
+
 export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumber(byId(id).price), 0)
 
 // The offers section on the home page, right under the film: the hero's room
@@ -84,8 +98,16 @@ export function OffersSection({ onAddOffer }) {
         <span className="tint" aria-hidden="true" />
         {/* the room is dimmer here, so the spotlights carry the light */}
         <span className="offers-dim" aria-hidden="true" />
-        {/* and the sprayed smiley on the right */}
-        <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
+        {/* spray paint on the wall, kept clear of every offer's stands */}
+        <div className="prints" aria-hidden="true">
+          {PRINTS.map((p) => (
+            <span
+              className={`print print--${p.id}`}
+              key={p.id}
+              style={{ '--src': maskUrl(p.src), '--ar': p.ar }}
+            />
+          ))}
+        </div>
 
         {/* Ceiling track the spotlights hang from */}
         <span className="track" aria-hidden="true" />

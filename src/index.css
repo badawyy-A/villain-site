@@ -2744,6 +2744,99 @@ img {
   background: rgba(86, 60, 32, 0.32);
   mix-blend-mode: multiply;
 }
+
+/* ---------- Spray paint on the offers wall ----------
+   Black masks multiplied into the plaster, like the smiley on the home page. The
+   stands change with every offer (one big stand, two, three rising to a tall one on
+   the right, or the wide bundle stand), so the paint only goes where no offer ever
+   puts a product: down both side walls, and on the wall left of the printed price,
+   above the highest shoe there. The wall stays the same while the offers change. */
+.prints { position: absolute; inset: 0; pointer-events: none; } /* no z-index, so the paint blends with the room */
+.print {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  height: var(--h);
+  aspect-ratio: var(--ar);
+  transform: translate(-50%, var(--dy, -50%)) rotate(var(--r, 0deg));
+  background: #0b0907;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: var(--o, 0.9);
+  filter: blur(0.25px);
+  /* over the spotlight on the wall, so lit paint stays black; the stands (also 3,
+     later in the page) still stand in front of it */
+  z-index: 3;
+}
+.stage--offers {
+  /* side walls: outside the widest set of stands (three stands span 2.2 x sw) */
+  --ws: calc(50vw - var(--sw) * 1.1);
+  --sa: calc(var(--rail) + 30px);
+  --sb: calc(var(--horizon) - 12px);
+  --oh: min(calc(var(--sw) * 0.31), calc(var(--ws) * 0.84));   /* the stamp */
+  --smh: min(calc(var(--sw) * 0.29), calc(var(--ws) * 0.8));   /* the smiley */
+  /* left of the price: under the spotlights, above the two-stand offer's shoe (the highest one there) */
+  --ba: calc(var(--rail) + var(--fx) + 10px);
+  --bb: calc(var(--horizon) - var(--sw) * 0.37);
+  --th: min(calc(var(--sw) * 0.36), calc((var(--bb) - var(--ba)) * 0.88));
+  --tagx: calc(50% - var(--sw) * 0.72);
+  --tagy: calc((var(--ba) + var(--bb)) / 2 + var(--th) * 0.04);
+}
+/* the crowned tag: the crown sits on the V */
+.print--tag { --h: var(--th); --x: var(--tagx); --y: var(--tagy); --r: -5deg; --o: 0.9; }
+.print--crown { --h: calc(var(--th) * 0.46); --x: calc(var(--tagx) - var(--th) * 0.52); --y: calc(var(--tagy) - var(--th) * 0.4); --r: -16deg; --o: 0.88; }
+/* left wall: the stamp with the bolt sprayed over its edge, the stencil low down */
+.print--original { --h: var(--oh); --x: calc(var(--ws) * 0.47); --y: var(--sa); --dy: 0%; --r: 7deg; --o: 0.72; }
+.print--lightning { --h: min(calc(var(--sw) * 0.21), calc(var(--ws) * 1.1)); --x: calc(var(--ws) * 0.7); --y: calc(var(--sa) + var(--oh) * 0.8); --dy: 0%; --r: 6deg; --o: 0.88; }
+.print--class { --h: min(calc(var(--sw) * 0.105), calc(var(--ws) * 0.26)); --x: calc(var(--ws) * 0.5); --y: var(--sb); --dy: -100%; --r: -3deg; --o: 0.8; }
+/* right wall: the smiley with the sneaker under its drips, NEW low down */
+.print--smiley { --h: var(--smh); --x: calc(100% - var(--ws) * 0.5); --y: calc(var(--sa) + 2svh); --dy: 0%; --r: 4deg; --o: 0.94; }
+.print--sneaker { --h: min(calc(var(--sw) * 0.23), calc(var(--ws) * 0.64)); --x: calc(100% - var(--ws) * 0.46); --y: calc(var(--sa) + 2svh + var(--smh) * 0.94); --dy: 0%; --r: -4deg; --o: 0.8; }
+.print--new { --h: min(calc(var(--sw) * 0.2), calc(var(--ws) * 0.78)); --x: calc(100% - var(--ws) * 0.56); --y: var(--sb); --dy: -100%; --r: 3deg; --o: 0.88; }
+
+/* phones on their side: too short for three prints a wall */
+@media (min-width: 641px) and (orientation: landscape) and (max-height: 500px) {
+  .print--lightning, .print--sneaker { display: none; }
+}
+
+/* upright tablets: beside the price at the top, and the free band between
+   the price and the shoes */
+@media (min-width: 641px) and (orientation: portrait) {
+  .stage--offers {
+    --side: calc(50vw - 210px);
+    --ua: calc(var(--rail) + var(--fx) + 12px);
+    --pbot: calc(var(--rail) + var(--fx) + 2svh + 236px);
+    --uh: calc(var(--pbot) - var(--ua)); /* height of the wall beside the price */
+    --ma: calc(var(--pbot) + 12px);
+    --mb: calc(var(--screen) - var(--pb) - 48.9vw - 16px); /* top of the single offer's shoe */
+    --mm: calc((var(--ma) + var(--mb)) / 2);
+    --th: min(18vw, calc((var(--mb) - var(--ma)) * 0.85));
+    --tagx: 31%;
+    --tagy: calc(var(--mm) + var(--th) * 0.04);
+  }
+  .print--original { --h: min(17vw, calc(var(--side) * 0.84), calc(var(--uh) * 0.58)); --x: calc(var(--side) * 0.48); --y: var(--ua); }
+  .print--class { --h: min(6vw, calc(var(--side) * 0.26), calc(var(--uh) * 0.2)); --x: calc(var(--side) * 0.56); --y: var(--pbot); }
+  .print--smiley { --h: min(16vw, calc(var(--side) * 0.8), calc(var(--uh) * 0.52)); --x: calc(100% - var(--side) * 0.5); --y: var(--ua); }
+  .print--new { --h: min(11vw, calc(var(--side) * 0.78), calc(var(--uh) * 0.36)); --x: calc(100% - var(--side) * 0.4); --y: var(--pbot); }
+  /* the bolt beside the tag, over the N's drips */
+  .print--lightning { --h: calc(var(--th) * 0.82); --x: calc(var(--tagx) + var(--th) * 0.86); --y: calc(var(--tagy) + var(--th) * 0.08); --dy: -50%; --r: 10deg; }
+  .print--sneaker { --h: min(15vw, calc((var(--mb) - var(--ma)) * 0.66)); --x: 77%; --y: calc(var(--mm) + 2svh); --dy: -50%; }
+}
+
+/* phones: the crowned tag and the smiley, in the band between the price and the shoes */
+@media (max-width: 640px) {
+  .stage--offers {
+    --ma: calc(var(--rail) + var(--fx) + 29.5svh);
+    --mb: calc(var(--screen) - var(--pb) - var(--sw) * 0.692 - 8px);
+    --mm: calc((var(--ma) + var(--mb)) / 2);
+    --th: min(26vw, calc((var(--mb) - var(--ma)) * 0.8));
+    --tagx: 31%;
+    --tagy: calc(var(--mm) + var(--th) * 0.04);
+  }
+  .print--original, .print--lightning, .print--class, .print--sneaker, .print--new { display: none; }
+  .print--smiley { --h: min(26vw, calc((var(--mb) - var(--ma)) * 0.76)); --x: 77%; --y: var(--mm); --dy: -50%; }
+}
 .track {
   position: absolute;
   left: 4vw;
@@ -2766,7 +2859,7 @@ img {
   gap: var(--gap, 0px);
   pointer-events: none;
 }
-.offer-set--n1 { --w: calc(var(--sw) * 0.9); }
+.offer-set--n1 { --w: calc(var(--sw) * 0.8); } /* small enough that the shoe clears the "Add offer to cart" button on laptop screens */
 .offer-set--bundle { --w: calc(var(--sw) * 1.22); }
 .offer-set--n2 { --w: calc(var(--sw) * 0.74); --gap: calc(var(--sw) * 0.34); }
 .offer-set--n3 { --w: calc(var(--sw) * 0.6); --gap: calc(var(--sw) * 0.2); }
@@ -3016,18 +3109,6 @@ img {
   .offer-set--n2 { --w: 40vw; --gap: 6vw; }
   .offer-set--n3 { --w: 29vw; --gap: 3vw; }
   .wallprint--offer { width: 92vw; top: calc(var(--rail) + var(--fx) + 6svh); }
-  /* painting and smiley in the band between the price and the stands */
-  .stage--offers .room__painting {
-    height: calc(var(--sw) * 0.36);
-    left: 6vw;
-    top: calc(var(--rail) + var(--fx) + 6svh + 214px);
-  }
-  .stage--offers .room__smiley {
-    --gh: calc(var(--sw) * 0.32);
-    left: auto;
-    right: 7vw;
-    top: calc(var(--rail) + var(--fx) + 6svh + 214px + var(--sw) * 0.03);
-  }
   .wallprint--offer .wallprint__price { font-size: clamp(40px, 7.4svh, 64px); }
   .offers-count { bottom: calc(46px + var(--page) - var(--screen)); }
   .stage--offers .arrow { top: auto; }
