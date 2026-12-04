@@ -48,7 +48,7 @@ const PRINTS = [
 export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumber(byId(id).price), 0)
 
 // The offers section on the home page, right under the film: the hero's room
-// with one ceiling spotlight per stand. The lights switch on when the section
+// with one spotlight per stand, shining down from above the frame. The lights switch on when the section
 // scrolls into view, and again each time the offer changes.
 export function OffersSection({ onAddOffer }) {
   const [i, setI] = useState(0)
@@ -109,9 +109,6 @@ export function OffersSection({ onAddOffer }) {
           ))}
         </div>
 
-        {/* Ceiling track the spotlights hang from */}
-        <span className="track" aria-hidden="true" />
-
         {/* One spotlight per stand. Keyed by offer, so the lights switch on again
             each time the offer changes. */}
         <div className={`offer-set offer-set--${layout}`} key={offer.id}>
@@ -119,7 +116,6 @@ export function OffersSection({ onAddOffer }) {
             const s = STANDS[slot.stand]
             return (
               <div className={`slot slot--${slot.stand}`} key={k} style={{ '--ar': s.ar, '--k': k, '--topf': `${Math.round((0.21 / s.ar) * 100)}%` }}>
-                <img className="slot__fixture" src="img/offers/fixture.webp" alt="" aria-hidden="true" draggable="false" />
                 {/* where the spotlight grazes the wall behind, and spills on the floor */}
                 <span className="slot__scallop" aria-hidden="true" />
                 <span className="slot__floorlight" aria-hidden="true" />

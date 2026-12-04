@@ -2726,8 +2726,10 @@ img {
   background: #8a6a46;
 }
 .stage--offers {
-  --rail: clamp(22px, 3.6svh, 36px);  /* ceiling track at the top of the section */
-  --fx: clamp(64px, 11svh, 112px);    /* spotlight height */
+  /* space above the printed price (the lamps that used to hang here are gone;
+     the light now comes from above the frame) */
+  --rail: clamp(22px, 3.6svh, 36px);
+  --fx: clamp(64px, 11svh, 112px);
   --base: var(--pb);                  /* stands' base, from the bottom */
 }
 /* the lights stay off until the section is on screen */
@@ -2837,17 +2839,6 @@ img {
   .print--original, .print--lightning, .print--class, .print--sneaker, .print--new { display: none; }
   .print--smiley { --h: min(26vw, calc((var(--mb) - var(--ma)) * 0.76)); --x: 77%; --y: var(--mm); --dy: -50%; }
 }
-.track {
-  position: absolute;
-  left: 4vw;
-  right: 4vw;
-  top: calc(var(--rail) - 3px);
-  height: 6px;
-  z-index: 5;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #34302b 0%, #0d0c0b 70%);
-  box-shadow: 0 6px 12px rgba(40, 24, 8, 0.28);
-}
 
 /* the set of stands: no z-index or transform here, so the lights inside
    blend with the room behind them */
@@ -2865,26 +2856,17 @@ img {
 .offer-set--n3 { --w: calc(var(--sw) * 0.6); --gap: calc(var(--sw) * 0.2); }
 
 .slot { position: relative; flex: none; width: var(--w); height: 100%; }
-.slot__fixture {
-  position: absolute;
-  top: var(--rail);
-  left: 50%;
-  height: var(--fx);
-  width: auto;
-  margin-left: calc(var(--fx) / -4.736); /* half its width (image is 2.368 x taller than wide) */
-  z-index: 5;
-}
 .slot__beam {
   position: absolute;
   left: 50%;
-  top: calc(var(--rail) + var(--fx) * 0.93);
+  top: 0;
   bottom: calc(var(--base) + var(--w) * var(--ar) - var(--w) * 0.11);
   width: calc(var(--w) * 1.15);
   margin-left: calc(var(--w) * -0.575);
   z-index: 2;
-  /* starts from the lens, not from a flat edge under the fixture */
-  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 9%);
-  mask: linear-gradient(180deg, transparent 0%, #000 9%);
+  /* comes in from a light above the frame; softened where it enters */
+  -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 7%);
+  mask: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 7%);
   background: url(../img/offers/light-beam.webp) center top / 100% 100% no-repeat;
   mix-blend-mode: screen;
   filter: brightness(1.45);
@@ -2922,11 +2904,11 @@ img {
   mix-blend-mode: multiply;
 }
 /* the spotlight grazing the wall behind the stand: a bright scallop that
-   starts under the fixture and widens down to the stand */
+   comes down from the top and widens down to the stand */
 .slot__scallop {
   position: absolute;
   left: 50%;
-  top: calc(var(--rail) + var(--fx) * 0.8);
+  top: 0;
   bottom: calc(var(--base) + var(--w) * var(--ar) * 0.4);
   width: calc(var(--w) * 1.5);
   margin-left: calc(var(--w) * -0.75);
@@ -3034,7 +3016,7 @@ img {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-/* the offer, printed on the wall under the track */
+/* the offer, printed on the wall near the top */
 .wallprint--offer {
   top: calc(var(--rail) + var(--fx) + 2svh);
   transform: translateX(-50%);
@@ -3103,7 +3085,6 @@ img {
 
 @media (max-width: 640px) {
   .stage--offers { --rail: 20px; --fx: 50px; }
-  .track { left: 0; right: 0; }
   .offer-set--n1 { --w: calc(var(--sw) * 0.82); }
   .offer-set--bundle { --w: var(--sw); }
   .offer-set--n2 { --w: 40vw; --gap: 6vw; }

@@ -67,7 +67,8 @@
       "file": "public/img/offers/fixture.webp",
       "aspect_ratio": "16:9",
       "uses_style_lock": false,
-      "prompt": "A small matte black ceiling track spotlight, cylindrical can, pointing straight down, seen from slightly below, a faint warm glow at the lens. Flat mid-grey background (#808080), no shadow, studio product photograph, high resolution."
+      "prompt": "A small matte black ceiling track spotlight, cylindrical can, pointing straight down, seen from slightly below, a faint warm glow at the lens. Flat mid-grey background (#808080), no shadow, studio product photograph, high resolution.",
+      "status": "not used: the lamps were removed from the offers section on 2026-12-04 (image is in git history)"
     }
   ],
   "products": {
