@@ -33,20 +33,29 @@ function slotsFor(offer) {
 
 export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumber(byId(id).price), 0)
 
-export function OffersPage({ header, onAddOffer }) {
+// The offers section on the home page, right under the film: the hero's room
+// with one ceiling spotlight per stand. The lights switch on when the section
+// scrolls into view, and again each time the offer changes.
+export function OffersSection({ onAddOffer }) {
   const [i, setI] = useState(0)
+  const [lit, setLit] = useState(false)
+  const box = useRef(null)
   const n = OFFERS.length
   const go = useCallback((step) => setI((v) => (v + step + n) % n), [n])
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.target.closest?.('input, select, textarea, [role="dialog"]')) return
-      if (e.key === 'ArrowRight') go(1)
-      if (e.key === 'ArrowLeft') go(-1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [go])
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setLit(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.45 }
+    )
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
 
   const touch = useRef(null)
   const onTouchStart = (e) => (touch.current = e.touches[0].clientX)
@@ -63,9 +72,9 @@ export function OffersPage({ header, onAddOffer }) {
   const layout = offer.layout === 'bundle' ? 'bundle' : `n${slots.length}`
 
   return (
-    <main className="page page--offers">
-      <section className="stage stage--offers" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel">
-        <h1 className="sr-only">Offers</h1>
+    <section ref={box} className={`offers-block${lit ? ' is-lit' : ''}`} aria-labelledby="offers-title">
+      <div className="stage stage--offers" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel">
+        <h2 className="sr-only" id="offers-title">Offers</h2>
 
         <div className="room" aria-hidden="true">
           <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
@@ -133,9 +142,7 @@ export function OffersPage({ header, onAddOffer }) {
         </p>
         <Arrow dir="left" onClick={() => go(-1)} />
         <Arrow dir="right" onClick={() => go(1)} />
-
-        {header}
-      </section>
-    </main>
+      </div>
+    </section>
   )
 }

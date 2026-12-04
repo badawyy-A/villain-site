@@ -5,13 +5,11 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 //   #/shoes  #/socks  a category
 //   #/p/<id>          one product
 //   #/help/<section>  shipping, sizes or contact
-//   #/offers          the offers, on stands
 export const href = {
   home: '#/',
   category: (id) => `#/${id}`,
   product: (id) => `#/p/${id}`,
   help: (section) => `#/help/${section}`,
-  offers: '#/offers',
 }
 
 const read = () => {
@@ -19,7 +17,6 @@ const read = () => {
   if (parts[0] === 'p' && parts[1]) return { page: 'product', id: parts[1] }
   if (parts[0] === 'help') return { page: 'help', id: parts[1] || 'shipping' }
   if (parts[0] === 'shoes' || parts[0] === 'socks') return { page: 'category', id: parts[0] }
-  if (parts[0] === 'offers') return { page: 'offers', id: parts[1] || null }
   return { page: 'home', id: null }
 }
 

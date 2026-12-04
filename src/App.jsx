@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CATEGORIES, CONTACT, DELIVERY, OFFERS, PRODUCTS, SHOES } from './content'
 import { href, useRoute } from './router'
 import { CategoryPage, HelpPage, Menu, ProductPage } from './pages'
-import { OffersPage, offerWas } from './offers'
+import { OffersSection, offerWas } from './offers'
 
 const N = SHOES.length // the shoes take turns on the stand
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
@@ -343,7 +343,7 @@ function Cart({ cart, setCart, onClose }) {
                 </div>
                 <div className="cart__info">
                   <p className="cart__name">
-                    <a href={href.offers} onClick={onClose}>{o.title}</a>
+                    <a href={href.home} onClick={onClose}>{o.title}</a>
                   </p>
                   <p className="cart__unit">
                     Offer EGP {o.price} <s className="cart__was">EGP {egp(offerWas(o))}</s>
@@ -486,18 +486,6 @@ export function Promises() {
           </article>
         ))}
       </div>
-    </section>
-  )
-}
-
-// Placeholder for the offers section until the real offers are ready
-// Placeholder for the offers section; the word opens the offers page
-function Offers() {
-  return (
-    <section className="offers" aria-labelledby="offers-title">
-      <h2 className="offers__word" id="offers-title">
-        <a href={href.offers}>Offers</a>
-      </h2>
     </section>
   )
 }
@@ -689,7 +677,7 @@ function Film() {
 }
 
 // ---------- Home: the stand, the film, offers, the shop, the promise ----------
-function Home({ onAdd, header, showIntro }) {
+function Home({ onAdd, onAddOffer, header, showIntro }) {
   // shown: the product on the stand. leaving: the one sliding off, until its slide ends.
   // Next slides the current product off to the left and brings the new one in from the right;
   // previous does the opposite.
@@ -812,7 +800,7 @@ function Home({ onAdd, header, showIntro }) {
       {intro && <Intro onDone={endIntro} />}
     </main>
     <Film />
-    <Offers />
+    <OffersSection onAddOffer={onAddOffer} />
     <CategoryRows />
     <Promises />
     </>
@@ -853,17 +841,14 @@ export default function App() {
   }, [route.page, route.id])
 
   const home = route.page === 'home'
-  const offers = route.page === 'offers'
   const header = (
-    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home && !offers} />
+    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home} />
   )
 
   return (
     <>
       {home ? (
-        <Home key="home" onAdd={add} header={header} showIntro={introPending} />
-      ) : offers ? (
-        <OffersPage key="offers" header={header} onAddOffer={addOffer} />
+        <Home key="home" onAdd={add} onAddOffer={addOffer} header={header} showIntro={introPending} />
       ) : (
         <>
           {header}
