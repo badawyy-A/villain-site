@@ -80,5 +80,53 @@
       "uses_style_lock": false,
       "prompt": "Relight this exact product: a pair of black crew socks with a green lightning pattern on two mannequin foot forms. Keep the shape, colours, pattern and the camera angle exactly as in the reference; change only the lighting. One warm hard spotlight directly overhead (2900K): the tops of the foot forms and the upper cuffs brightest, the socks gradually darker toward the toes. No side light, no rim light. Flat seamless mid-grey background (#808080), no cast shadow, no reflection, nothing else in the image. Photorealistic studio product photograph, high resolution, sharp edges for clean cutout."
     }
+  },
+  "wall_prints": {
+    "note": "Spray-paint prints for the wall, in the style of the smiley. Use the smiley on white (public/img/smiley.webp placed on #FFFFFF) as the reference. Generated on white, then turned into a black mask so the wall shows through.",
+    "template": "Black spray paint graffiti on a plain white wall: {subject} Same hand and style as the reference smiley: matte black aerosol paint, slightly fuzzy overspray edges, a few drips running down, a fine speckle of spray around the strokes. Only black paint and nothing else: no colour, no wall texture, no shadow, no frame, no other marks. Pure flat white background (#FFFFFF), the artwork centred with a wide empty margin on every side. Seen straight on, flat, high resolution.",
+    "items": [
+      {
+        "id": "print-class-above",
+        "file": "public/img/prints/print-class-above.webp",
+        "aspect_ratio": "4:1",
+        "subject": "The words \"A CLASS ABOVE\" sprayed through a cut stencil in bold capital letters on one line, with the small stencil bridges visible in the letters, light overspray around them."
+      },
+      {
+        "id": "print-crown",
+        "file": "public/img/prints/print-crown.webp",
+        "aspect_ratio": "1:1",
+        "subject": "A simple hand-drawn crown outline with three points, drawn in one confident thick line, two drips falling from its base."
+      },
+      {
+        "id": "print-lightning",
+        "file": "public/img/prints/print-lightning.webp",
+        "aspect_ratio": "2:3",
+        "subject": "A single jagged lightning bolt, filled in solid, with drips running down from its lower edges."
+      },
+      {
+        "id": "print-new-arrow",
+        "file": "public/img/prints/print-new-arrow.webp",
+        "aspect_ratio": "2:3",
+        "subject": "The word \"NEW\" sprayed by hand in capital letters, with a thick hand-drawn arrow underneath it pointing straight down."
+      },
+      {
+        "id": "print-original",
+        "file": "public/img/prints/print-original.webp",
+        "aspect_ratio": "1:1",
+        "subject": "A round stamp-like stencil with the words \"100% ORIGINAL\" running around the circle and a small star in the middle, sprayed through the stencil."
+      },
+      {
+        "id": "print-sneaker",
+        "file": "public/img/prints/print-sneaker.webp",
+        "aspect_ratio": "4:3",
+        "subject": "A quick outline drawing of a generic high-top sneaker in side view, drawn with one thick sprayed line, no logos and no brand marks, a couple of drips falling from the sole."
+      },
+      {
+        "id": "print-tag-velen",
+        "file": "public/img/prints/print-tag-velen.webp",
+        "aspect_ratio": "16:9",
+        "subject": "The word \"VELEN\" written as one bold hand-sprayed graffiti tag in tall condensed capital letters, spelled exactly V, E, L, E, N, with no other letters."
+      }
+    ]
   }
 }

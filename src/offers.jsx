@@ -78,8 +78,6 @@ export function OffersSection({ onAddOffer }) {
 
         <div className="room" aria-hidden="true">
           <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
-          {/* same wall as the hero: the Mona Lisa on the left */}
-          <img className="room__painting" src="img/painting.webp" alt="" draggable="false" />
         </div>
         <span className="balance" aria-hidden="true" />
         <span className="falloff" aria-hidden="true" />
