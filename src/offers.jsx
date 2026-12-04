@@ -78,15 +78,16 @@ export function OffersSection({ onAddOffer }) {
 
         <div className="room" aria-hidden="true">
           <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
+          {/* same wall as the hero: the Mona Lisa on the left */}
+          <img className="room__painting" src="img/painting.webp" alt="" draggable="false" />
         </div>
         <span className="balance" aria-hidden="true" />
         <span className="falloff" aria-hidden="true" />
         <span className="tint" aria-hidden="true" />
         {/* the room is dimmer here, so the spotlights carry the light */}
         <span className="offers-dim" aria-hidden="true" />
-        {(layout === 'n1' || layout === 'bundle') && (
-          <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
-        )}
+        {/* and the sprayed smiley on the right */}
+        <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
 
         {/* Ceiling track the spotlights hang from */}
         <span className="track" aria-hidden="true" />
@@ -97,11 +98,16 @@ export function OffersSection({ onAddOffer }) {
           {slots.map((slot, k) => {
             const s = STANDS[slot.stand]
             return (
-              <div className={`slot slot--${slot.stand}`} key={k} style={{ '--ar': s.ar, '--k': k }}>
+              <div className={`slot slot--${slot.stand}`} key={k} style={{ '--ar': s.ar, '--k': k, '--topf': `${Math.round((0.21 / s.ar) * 100)}%` }}>
                 <img className="slot__fixture" src="img/offers/fixture.webp" alt="" aria-hidden="true" draggable="false" />
+                {/* where the spotlight grazes the wall behind, and spills on the floor */}
+                <span className="slot__scallop" aria-hidden="true" />
+                <span className="slot__floorlight" aria-hidden="true" />
                 <span className="slot__beam" aria-hidden="true" />
+                <span className="slot__shadow" aria-hidden="true" />
                 <div className="slot__stand">
                   <img className="slot__stand-img" src={s.img} alt="" aria-hidden="true" draggable="false" />
+                  <span className="slot__stand-shade" style={{ '--src': maskUrl(s.img) }} aria-hidden="true" />
                   <span className="slot__pool" aria-hidden="true" />
                   <span className="slot__contact" aria-hidden="true" />
                   {slot.items.map((p, j) => (
