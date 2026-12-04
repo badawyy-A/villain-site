@@ -42,6 +42,7 @@ export function Menu({ onClose, route }) {
 
   const links = [
     { to: href.home, name: 'Home', on: route.page === 'home' },
+    { to: href.offers, name: 'Offers', on: route.page === 'offers' },
     ...CATEGORIES.map((c) => ({
       to: href.category(c.id),
       name: c.name,

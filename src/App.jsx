@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CATEGORIES, CONTACT, DELIVERY, PRODUCTS, SHOES } from './content'
+import { CATEGORIES, CONTACT, DELIVERY, OFFERS, PRODUCTS, SHOES } from './content'
 import { href, useRoute } from './router'
 import { CategoryPage, HelpPage, Menu, ProductPage } from './pages'
+import { OffersPage, offerWas } from './offers'
 
 const N = SHOES.length // the shoes take turns on the stand
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
-const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
+export const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
 const ZOOM = 2.6 // how much the hover lens magnifies
 
@@ -127,7 +128,7 @@ function Intro({ onDone }) {
   )
 }
 
-function Arrow({ dir, onClick }) {
+export function Arrow({ dir, onClick }) {
   return (
     <button className={`arrow arrow--${dir}`} onClick={onClick} aria-label={dir === 'left' ? 'Previous product' : 'Next product'}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -218,13 +219,22 @@ function PayIcon({ id }) {
 }
 
 // cart: { 'id|size': { id, size, qty } }. Added from the stand, a line has no size yet;
-// the visitor picks it here.
+// the visitor picks it here. An offer is one line, { offer, qty, sizes: { itemId: size } },
+// at the offer price.
 const lineKey = (id, size) => `${id}|${size || ''}`
+const offerKey = (id) => `offer:${id}`
 
 function Cart({ cart, setCart, onClose }) {
   const [method, setMethod] = useState('instapay')
-  const lines = Object.entries(cart).map(([key, l]) => ({ key, ...l, p: PRODUCTS.find((x) => x.id === l.id) }))
-  const subtotal = lines.reduce((sum, l) => sum + toNumber(l.p.price) * l.qty, 0)
+  const lines = Object.entries(cart).map(([key, l]) => {
+    if (l.offer) {
+      const o = OFFERS.find((x) => x.id === l.offer)
+      return { key, ...l, o, items: o.items.map((id) => PRODUCTS.find((x) => x.id === id)), unit: toNumber(o.price) }
+    }
+    const p = PRODUCTS.find((x) => x.id === l.id)
+    return { key, ...l, p, unit: toNumber(p.price) }
+  })
+  const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0)
   const count = lines.reduce((n, l) => n + l.qty, 0)
 
   const change = (key, step) =>
@@ -246,6 +256,9 @@ function Cart({ cart, setCart, onClose }) {
       next[k] = { id: l.id, size, qty: (next[k]?.qty || 0) + l.qty }
       return next
     })
+
+  const pickOfferSize = (key, itemId, size) =>
+    setCart((c) => ({ ...c, [key]: { ...c[key], sizes: { ...c[key].sizes, [itemId]: size } } }))
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -321,7 +334,49 @@ function Cart({ cart, setCart, onClose }) {
           </div>
         ) : (
           <ul className="cart__list">
-            {lines.map(({ key, p, size, qty }) => (
+            {lines.map(({ key, p, o, items, sizes, size, qty, unit }) => o ? (
+              <li key={key} className="cart__item cart__item--offer">
+                <div className="cart__thumb cart__thumb--offer">
+                  {items.map((it) => (
+                    <img key={it.id} src={it.image} alt="" draggable="false" />
+                  ))}
+                </div>
+                <div className="cart__info">
+                  <p className="cart__name">
+                    <a href={href.offers} onClick={onClose}>{o.title}</a>
+                  </p>
+                  <p className="cart__unit">
+                    Offer EGP {o.price} <s className="cart__was">EGP {egp(offerWas(o))}</s>
+                  </p>
+                  {items.filter((it) => it.sizes.length > 1).map((it) => (
+                    <label key={it.id} className={`cart__size ${sizes?.[it.id] ? '' : 'is-missing'}`}>
+                      <span>{items.length > 1 ? `${it.label}, size` : 'Size'}</span>
+                      <select value={sizes?.[it.id] || ''} onChange={(e) => pickOfferSize(key, it.id, e.target.value)}>
+                        {!sizes?.[it.id] && <option value="" disabled>Choose</option>}
+                        {it.sizes.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <div className="cart__qty">
+                    <button onClick={() => change(key, -1)} aria-label={`One less ${o.title}`}>
+                      −
+                    </button>
+                    <span aria-live="polite">{qty}</span>
+                    <button onClick={() => change(key, 1)} aria-label={`One more ${o.title}`}>
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div className="cart__line">
+                  <p className="cart__lineTotal">EGP {egp(unit * qty)}</p>
+                  <button className="cart__remove" onClick={() => change(key, -qty)}>
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ) : (
               <li key={key} className="cart__item">
                 <div className="cart__thumb">
                   <img src={p.image} alt="" draggable="false" />
@@ -351,7 +406,7 @@ function Cart({ cart, setCart, onClose }) {
                   </div>
                 </div>
                 <div className="cart__line">
-                  <p className="cart__lineTotal">EGP {egp(toNumber(p.price) * qty)}</p>
+                  <p className="cart__lineTotal">EGP {egp(unit * qty)}</p>
                   <button className="cart__remove" onClick={() => change(key, -qty)}>
                     Remove
                   </button>
@@ -436,10 +491,13 @@ export function Promises() {
 }
 
 // Placeholder for the offers section until the real offers are ready
+// Placeholder for the offers section; the word opens the offers page
 function Offers() {
   return (
     <section className="offers" aria-labelledby="offers-title">
-      <h2 className="offers__word" id="offers-title">Offers</h2>
+      <h2 className="offers__word" id="offers-title">
+        <a href={href.offers}>Offers</a>
+      </h2>
     </section>
   )
 }
@@ -773,6 +831,14 @@ export default function App() {
   const closeCart = useCallback(() => setCartOpen(false), [])
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
+  const addOffer = useCallback((id) => {
+    setCart((c) => {
+      const k = offerKey(id)
+      return { ...c, [k]: { offer: id, qty: (c[k]?.qty || 0) + 1, sizes: c[k]?.sizes || {} } }
+    })
+    setCartOpen(true)
+  }, [])
+
   const add = useCallback((id, size) => {
     setCart((c) => {
       const k = lineKey(id, size)
@@ -787,14 +853,17 @@ export default function App() {
   }, [route.page, route.id])
 
   const home = route.page === 'home'
+  const offers = route.page === 'offers'
   const header = (
-    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home} />
+    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home && !offers} />
   )
 
   return (
     <>
       {home ? (
         <Home key="home" onAdd={add} header={header} showIntro={introPending} />
+      ) : offers ? (
+        <OffersPage key="offers" header={header} onAddOffer={addOffer} />
       ) : (
         <>
           {header}

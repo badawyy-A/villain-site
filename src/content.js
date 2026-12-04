@@ -48,3 +48,13 @@ export const SIZE_CHART = [
   { eu: '44.5', us: '10.5', uk: '9.5', cm: '27.5' },
   { eu: '45', us: '11', uk: '10', cm: '27.9' },
 ]
+
+// Offers. SAMPLE DATA until the client sends the real offers: which items, and the offer price.
+// `layout`: 'single' (one item), 'row' (two or three items, one stand each),
+// 'bundle' (two items sharing the wide stand). The usual price is worked out from the items.
+export const OFFERS = [
+  { id: 'chicago', title: 'Air Jordan 1 High, Chicago', items: ['aj1-chicago'], price: '6,500', layout: 'single' },
+  { id: 'vomero-socks', title: 'Vomero 5 with Lightning crew socks', items: ['vomero', 'lightning-crew'], price: '4,900', layout: 'bundle' },
+  { id: 'jordan-lows', title: 'Air Jordan 1 Low, mocha and olive', items: ['aj1-mocha', 'aj1-olive'], price: '11,900', layout: 'row' },
+  { id: 'three-pairs', title: 'Speedcat, P-6000 and Mexico 66', items: ['speedcat', 'p6000', 'onitsuka'], price: '11,900', layout: 'row' },
+]

@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { OFFERS, PRODUCTS } from './content'
+import { Arrow, maskUrl } from './App'
+
+const byId = (id) => PRODUCTS.find((p) => p.id === id)
+const toNumber = (price) => Number(String(price).replace(/,/g, ''))
+const egp = (n) => n.toLocaleString('en-US')
+
+// Stand photos (public/img/offers): height / width, measured from the cutouts
+const STANDS = {
+  main: { img: 'img/offers/stand-main.webp', ar: 0.473 },
+  tall: { img: 'img/offers/stand-tall.webp', ar: 1.452 },
+  medium: { img: 'img/offers/stand-medium.webp', ar: 0.617 },
+  short: { img: 'img/offers/stand-short.webp', ar: 0.544 },
+  wide: { img: 'img/offers/stand-wide.webp', ar: 0.38 },
+}
+
+// Which stands an offer stands on: one item on the main stand, two on a
+// medium and a short one, three rising from short to tall, a bundle
+// together on the wide stand.
+function slotsFor(offer) {
+  const items = offer.items.map(byId)
+  if (offer.layout === 'bundle') return [{ stand: 'wide', items }]
+  if (items.length === 1) return [{ stand: 'main', items }]
+  if (items.length === 2) return [{ stand: 'medium', items: [items[0]] }, { stand: 'short', items: [items[1]] }]
+  // three: rising left to right, so the middle stays low under the printed price
+  return [
+    { stand: 'short', items: [items[0]] },
+    { stand: 'medium', items: [items[1]] },
+    { stand: 'tall', items: [items[2]] },
+  ]
+}
+
+export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumber(byId(id).price), 0)
+
+export function OffersPage({ header, onAddOffer }) {
+  const [i, setI] = useState(0)
+  const n = OFFERS.length
+  const go = useCallback((step) => setI((v) => (v + step + n) % n), [n])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target.closest?.('input, select, textarea, [role="dialog"]')) return
+      if (e.key === 'ArrowRight') go(1)
+      if (e.key === 'ArrowLeft') go(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go])
+
+  const touch = useRef(null)
+  const onTouchStart = (e) => (touch.current = e.touches[0].clientX)
+  const onTouchEnd = (e) => {
+    if (touch.current == null) return
+    const dx = e.changedTouches[0].clientX - touch.current
+    touch.current = null
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+  }
+
+  const offer = OFFERS[i]
+  const slots = slotsFor(offer)
+  const was = offerWas(offer)
+  const layout = offer.layout === 'bundle' ? 'bundle' : `n${slots.length}`
+
+  return (
+    <main className="page page--offers">
+      <section className="stage stage--offers" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel">
+        <h1 className="sr-only">Offers</h1>
+
+        <div className="room" aria-hidden="true">
+          <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
+        </div>
+        <span className="balance" aria-hidden="true" />
+        <span className="falloff" aria-hidden="true" />
+        <span className="tint" aria-hidden="true" />
+        {/* the room is dimmer here, so the spotlights carry the light */}
+        <span className="offers-dim" aria-hidden="true" />
+        {(layout === 'n1' || layout === 'bundle') && (
+          <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
+        )}
+
+        {/* Ceiling track the spotlights hang from */}
+        <span className="track" aria-hidden="true" />
+
+        {/* One spotlight per stand. Keyed by offer, so the lights switch on again
+            each time the offer changes. */}
+        <div className={`offer-set offer-set--${layout}`} key={offer.id}>
+          {slots.map((slot, k) => {
+            const s = STANDS[slot.stand]
+            return (
+              <div className={`slot slot--${slot.stand}`} key={k} style={{ '--ar': s.ar, '--k': k }}>
+                <img className="slot__fixture" src="img/offers/fixture.webp" alt="" aria-hidden="true" draggable="false" />
+                <span className="slot__beam" aria-hidden="true" />
+                <div className="slot__stand">
+                  <img className="slot__stand-img" src={s.img} alt="" aria-hidden="true" draggable="false" />
+                  <span className="slot__pool" aria-hidden="true" />
+                  <span className="slot__contact" aria-hidden="true" />
+                  {slot.items.map((p, j) => (
+                    <div className={`slot__item slot__item--${p.category} slot__item--at${slot.items.length > 1 ? j : 'c'}`} key={p.id}>
+                      <img src={p.image} alt={p.label} draggable="false" />
+                      <span className="slot__lit" style={{ '--src': maskUrl(p.image) }} aria-hidden="true" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <span className="grain" aria-hidden="true" />
+
+        {/* The offer, printed on the wall like the price on the home page */}
+        <div className="wallprint wallprint--offer" key={`print-${offer.id}`} aria-live="polite">
+          <p className="wallprint__name">{offer.title}</p>
+          <p className="wallprint__was">
+            <span className="sr-only">Usual price </span>
+            <span className="wallprint__wasText">EGP {egp(was)}</span>
+            <svg className="wallprint__strike" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M4 13C52 9 118 8 196 6" />
+            </svg>
+          </p>
+          <p className="wallprint__price">
+            <span className="sr-only">Offer price </span>
+            <span className="wallprint__cur">EGP</span> {offer.price}
+          </p>
+          <button className="wallprint__add" onClick={() => onAddOffer(offer.id)}>
+            Add offer to cart
+          </button>
+        </div>
+
+        <p className="offers-count" aria-hidden="true">
+          {i + 1} / {n}
+        </p>
+        <Arrow dir="left" onClick={() => go(-1)} />
+        <Arrow dir="right" onClick={() => go(1)} />
+
+        {header}
+      </section>
+    </main>
+  )
+}

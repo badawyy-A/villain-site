@@ -1,0 +1,84 @@
+{
+  "about": "Every image prompt used for the VELEN site, so the dashboard can make the same assets again. Stand and product images come out on flat grey and are cut out afterwards; light images come out on pure black and are layered with screen blending.",
+  "defaults": {
+    "model": "gemini-3-pro-image",
+    "image_size": "2K"
+  },
+  "style_lock": "Camera: eye level slightly above the top surface, about 12 degrees looking down, 85mm lens, no distortion, object centered, full object in frame with margin. Light: one warm hard spotlight directly overhead, 2900K. Top face brightest with a soft hot spot in the middle, sides fall off evenly from top to bottom, left and right sides equally lit, no side light, no window light, no rim light. Material: matte ivory plaster, warm off-white (#EDE6DA), fine micro texture, very slightly rounded top edge, no seams, no logos, no text. Background: perfectly flat seamless mid-grey (#808080), no floor, no cast shadow on the background, no reflections. Style: real studio product photograph, photorealistic, high resolution, sharp edges for clean cutout.",
+  "stands": [
+    {
+      "id": "stand-main",
+      "file": "public/img/offers/stand-main.webp",
+      "aspect_ratio": "4:3",
+      "uses_style_lock": true,
+      "reference": "public/img/podium.webp",
+      "prompt": "A single low round cylindrical display plinth, diameter about three times its height, like a gallery pedestal for one sneaker."
+    },
+    {
+      "id": "stand-tall",
+      "file": "public/img/offers/stand-tall.webp",
+      "aspect_ratio": "4:3",
+      "uses_style_lock": true,
+      "reference": "public/img/offers/stand-main.webp",
+      "prompt": "A single tall round cylindrical display plinth, height about 1.1 times its diameter, same diameter as a plinth that holds one sneaker."
+    },
+    {
+      "id": "stand-medium",
+      "file": "public/img/offers/stand-medium.webp",
+      "aspect_ratio": "4:3",
+      "uses_style_lock": true,
+      "reference": "public/img/offers/stand-main.webp",
+      "prompt": "A single medium round cylindrical display plinth, height about 0.7 times its diameter, same diameter as a plinth that holds one sneaker."
+    },
+    {
+      "id": "stand-short",
+      "file": "public/img/offers/stand-short.webp",
+      "aspect_ratio": "4:3",
+      "uses_style_lock": true,
+      "reference": "public/img/offers/stand-main.webp",
+      "prompt": "A single short round cylindrical display plinth, height about 0.4 times its diameter, same diameter as a plinth that holds one sneaker."
+    },
+    {
+      "id": "stand-wide",
+      "file": "public/img/offers/stand-wide.webp",
+      "aspect_ratio": "4:3",
+      "uses_style_lock": true,
+      "reference": "public/img/offers/stand-main.webp",
+      "prompt": "A single low wide oval display plinth, width about 2.2 times its depth, height about a quarter of its width, wide enough for a sneaker and a pair of socks side by side."
+    }
+  ],
+  "lights": [
+    {
+      "id": "light-beam",
+      "file": "public/img/offers/light-beam.webp",
+      "aspect_ratio": "2:3",
+      "uses_style_lock": false,
+      "prompt": "A single cone of warm spotlight light (2900K) coming straight down from the top edge of the frame, narrow at the top, widening toward the bottom, soft edges, made visible by very light even haze in the air, gentle falloff so the beam fades before the bottom edge. Nothing else in the image: no fixture, no floor, no objects, no dust specks, no lens flare. Pure black background (#000000) everywhere outside the beam. Smooth gradients with no banding."
+    },
+    {
+      "id": "light-pool",
+      "file": "public/img/offers/light-pool.webp",
+      "aspect_ratio": "21:9",
+      "uses_style_lock": false,
+      "prompt": "A single soft elliptical pool of warm light (2900K) seen from 12 degrees above, as if a spotlight from directly overhead lands on a flat surface: bright centre, smooth falloff to the edge, ellipse about 3 times wider than tall. Pure black background (#000000), nothing else in the image, no texture, no banding."
+    },
+    {
+      "id": "fixture",
+      "file": "public/img/offers/fixture.webp",
+      "aspect_ratio": "16:9",
+      "uses_style_lock": false,
+      "prompt": "A small matte black ceiling track spotlight, cylindrical can, pointing straight down, seen from slightly below, a faint warm glow at the lens. Flat mid-grey background (#808080), no shadow, studio product photograph, high resolution."
+    }
+  ],
+  "products": {
+    "note": "Relight a product photo. The product photo, on flat grey, is the only reference. Compare the result with the original detail by detail: if any logo, word or stitch changed, keep the original photo.",
+    "shoes": {
+      "uses_style_lock": false,
+      "prompt": "Relight this exact product. Keep the shape, materials, colours, logos, text, stitching and the camera angle exactly as in the reference; change only the lighting. One warm hard spotlight directly overhead (2900K): the top of the toe box, laces and collar brightest, the sides gradually darker toward the sole, the sole edge in soft shade, a thin dark line where the sole would meet a surface. No side light, no window light, no rim light. Flat seamless mid-grey background (#808080), no cast shadow, no reflection, nothing else in the image. Photorealistic studio product photograph, high resolution, sharp edges for clean cutout."
+    },
+    "socks": {
+      "uses_style_lock": false,
+      "prompt": "Relight this exact product: a pair of black crew socks with a green lightning pattern on two mannequin foot forms. Keep the shape, colours, pattern and the camera angle exactly as in the reference; change only the lighting. One warm hard spotlight directly overhead (2900K): the tops of the foot forms and the upper cuffs brightest, the socks gradually darker toward the toes. No side light, no rim light. Flat seamless mid-grey background (#808080), no cast shadow, no reflection, nothing else in the image. Photorealistic studio product photograph, high resolution, sharp edges for clean cutout."
+    }
+  }
+}

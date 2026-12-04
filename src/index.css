@@ -2728,3 +2728,241 @@ img {
   .pdp__img { animation: none; }
   .card__stage img, .ring path { transition: none; }
 }
+
+/* =========================================================
+   Offers page: the hero's room, dimmer, with one ceiling
+   spotlight per stand. Stand and light images were made with
+   Gemini (prompts in prompts/image-prompts.json); the lights
+   are on pure black and screen-blended, so the black drops out.
+   ========================================================= */
+.stage--offers {
+  --rail: 92px;                       /* ceiling track, just under the header */
+  --fx: clamp(52px, 8svh, 84px);      /* spotlight height */
+  --base: calc(var(--pb) + var(--page) - var(--screen)); /* stands' base, from the bottom */
+}
+.offers-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(86, 60, 32, 0.32);
+  mix-blend-mode: multiply;
+}
+.track {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  top: calc(var(--rail) - 3px);
+  height: 6px;
+  z-index: 5;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #34302b 0%, #0d0c0b 70%);
+  box-shadow: 0 6px 12px rgba(40, 24, 8, 0.28);
+}
+
+/* the set of stands: no z-index or transform here, so the lights inside
+   blend with the room behind them */
+.offer-set {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--gap, 0px);
+  pointer-events: none;
+}
+.offer-set--n1 { --w: calc(var(--sw) * 0.9); }
+.offer-set--bundle { --w: calc(var(--sw) * 1.22); }
+.offer-set--n2 { --w: calc(var(--sw) * 0.74); --gap: calc(var(--sw) * 0.34); }
+.offer-set--n3 { --w: calc(var(--sw) * 0.6); --gap: calc(var(--sw) * 0.2); }
+
+.slot { position: relative; flex: none; width: var(--w); height: 100%; }
+.slot__fixture {
+  position: absolute;
+  top: var(--rail);
+  left: 50%;
+  height: var(--fx);
+  width: auto;
+  margin-left: calc(var(--fx) / -4.736); /* half its width (image is 2.368 x taller than wide) */
+  z-index: 5;
+}
+.slot__beam {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rail) + var(--fx) * 0.93);
+  bottom: calc(var(--base) + var(--w) * var(--ar) - var(--w) * 0.11);
+  width: calc(var(--w) * 1.3);
+  margin-left: calc(var(--w) * -0.65);
+  z-index: 2;
+  background: url(../img/offers/light-beam.webp) center top / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: beam-on 1s linear both;
+  animation-delay: calc(var(--k) * 140ms);
+}
+/* no z-index on the stand box either: its pool of light must screen-blend
+   with the room, not only with the stand photo */
+.slot__stand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--base);
+  height: calc(var(--w) * var(--ar));
+}
+.slot__stand-img {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: sepia(0.22) saturate(1.08) brightness(0.96);
+}
+/* the spotlight landing on the stand's top */
+.slot__pool {
+  position: absolute;
+  z-index: 3;
+  left: -4%;
+  right: -4%;
+  top: calc(var(--w) * -0.06);
+  height: calc(var(--w) * 0.34);
+  background: url(../img/offers/light-pool.webp) center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: beam-on 1s linear both;
+  animation-delay: calc(var(--k) * 140ms);
+}
+/* contact shadow where the item meets the stand */
+.slot__contact {
+  position: absolute;
+  z-index: 3;
+  left: 16%;
+  right: 16%;
+  top: calc(var(--w) * 0.08);
+  height: calc(var(--w) * 0.05);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(38, 24, 10, 0.5), rgba(38, 24, 10, 0) 100%);
+}
+.slot__item {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(100% - var(--w) * 0.105);
+  width: calc(var(--w) * 0.92);
+  transform: translateX(-50%);
+  animation: item-in 0.7s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+  animation-delay: calc(var(--k) * 140ms + 220ms);
+}
+.offer-set--n1 .slot__item { width: calc(var(--w) * 0.8); }
+.slot__item img { display: block; width: 100%; height: auto; }
+/* light from straight above on the product: tops lifted, lower half shaded */
+.slot__lit {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+  background: linear-gradient(180deg, rgba(255, 238, 205, 0.55) 0%, rgba(255, 238, 205, 0.12) 32%, rgba(128, 128, 128, 0) 50%, rgba(30, 18, 6, 0.4) 100%);
+  mix-blend-mode: soft-light;
+}
+/* bundle: the shoe and the socks share the wide stand */
+.offer-set--bundle .slot__item--at0 { left: 40%; width: calc(var(--w) * 0.54); }
+.offer-set--bundle .slot__item--at1 { left: 78%; width: calc(var(--w) * 0.21); }
+.offer-set--bundle .slot__contact { left: 10%; right: 10%; }
+
+@keyframes beam-on {
+  0% { opacity: 0; }
+  14% { opacity: 0.42; }
+  20% { opacity: 0.08; }
+  30% { opacity: 0.55; }
+  100% { opacity: 0.55; }
+}
+@keyframes item-in {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* the offer, printed on the wall under the track */
+.wallprint--offer {
+  top: calc(var(--rail) + var(--fx) + 2svh);
+  transform: translateX(-50%);
+  z-index: 4;
+  gap: clamp(2px, 0.8svh, 8px);
+}
+.wallprint--offer .wallprint__price { font-size: clamp(44px, 8.5svh, 92px); }
+.wallprint__was {
+  position: relative;
+  margin: 0;
+  font-family: 'Edo SZ', 'Permanent Marker', cursive;
+  font-size: clamp(20px, 3.4svh, 34px);
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+.wallprint__wasText {
+  background: url(../img/ink.png) 0 0 / 256px 256px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.7;
+}
+.wallprint__strike {
+  position: absolute;
+  left: -6%;
+  top: 30%;
+  width: 112%;
+  height: 40%;
+  overflow: visible;
+  fill: none;
+  stroke: #1c1611;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.offers-count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--base) * 0.42);
+  transform: translateX(-50%);
+  z-index: 8;
+  margin: 0;
+  font: 500 13px/1 'Inter', sans-serif;
+  letter-spacing: 0.08em;
+  color: rgba(23, 21, 18, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.stage--offers .arrow { top: calc(var(--screen) - var(--base) - var(--sw) * 0.3); }
+
+/* the home page's OFFERS word opens the offers page */
+.offers__word a { color: inherit; text-decoration: none; }
+.offers__word a:hover { text-decoration: underline; text-decoration-thickness: 0.04em; text-underline-offset: 0.08em; }
+.offers__word a:focus-visible { outline: 3px solid #0d0c0b; outline-offset: 8px; }
+
+/* cart: an offer line shows its items side by side */
+.cart__thumb--offer { display: flex; align-items: center; gap: 2px; }
+.cart__thumb--offer img { min-width: 0; flex: 1; }
+.cart__was { margin-left: 6px; opacity: 0.6; }
+
+/* upright tablets: more height than width, so the stands can be bigger */
+@media (min-width: 641px) and (orientation: portrait) {
+  .offer-set--n1 { --w: 58vw; }
+  .offer-set--bundle { --w: 74vw; }
+  .offer-set--n2 { --w: 36vw; --gap: 8vw; }
+  .offer-set--n3 { --w: 27vw; --gap: 3.5vw; }
+  /* arrows below the stands, beside the count */
+  .stage--offers .arrow { top: auto; bottom: calc(24px + var(--page) - var(--screen)); transform: none; }
+  .offers-count { bottom: calc(46px + var(--page) - var(--screen)); }
+}
+
+@media (max-width: 640px) {
+  .stage--offers { --rail: 104px; --fx: 48px; }
+  .track { left: 0; right: 0; }
+  .offer-set--n1 { --w: calc(var(--sw) * 0.82); }
+  .offer-set--bundle { --w: var(--sw); }
+  .offer-set--n2 { --w: 40vw; --gap: 6vw; }
+  .offer-set--n3 { --w: 29vw; --gap: 3vw; }
+  .wallprint--offer { width: 92vw; top: calc(var(--rail) + var(--fx) + 6svh); }
+  .stage--offers .room__smiley { display: none; }
+  .wallprint--offer .wallprint__price { font-size: clamp(40px, 7.4svh, 64px); }
+  .offers-count { bottom: calc(46px + var(--page) - var(--screen)); }
+  .stage--offers .arrow { top: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot__beam, .slot__pool, .slot__item { animation: none; }
+}
