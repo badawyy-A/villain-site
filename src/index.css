@@ -2930,11 +2930,7 @@ img {
   --fx: clamp(64px, 11svh, 112px);
   --base: var(--pb);                  /* stands' base, from the bottom */
 }
-/* the lights stay off until the section is on screen */
-.offers-block:not(.is-lit) .slot__beam,
-.offers-block:not(.is-lit) .slot__scallop,
-.offers-block:not(.is-lit) .slot__floorlight,
-.offers-block:not(.is-lit) .slot__pool,
+/* the products wait until the section is on screen */
 .offers-block:not(.is-lit) .slot__item { animation: none; opacity: 0; }
 .offers-dim {
   position: absolute;
@@ -3054,26 +3050,7 @@ img {
 .offer-set--n3 { --w: calc(var(--sw) * 0.6); --gap: calc(var(--sw) * 0.2); }
 
 .slot { position: relative; flex: none; width: var(--w); height: 100%; }
-.slot__beam {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: calc(var(--base) + var(--w) * var(--ar) - var(--w) * 0.11);
-  width: calc(var(--w) * 1.15);
-  margin-left: calc(var(--w) * -0.575);
-  z-index: 2;
-  /* comes in from a light above the frame; softened where it enters */
-  -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 7%);
-  mask: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, #000 7%);
-  background: url(../img/offers/light-beam.webp) center top / 100% 100% no-repeat;
-  mix-blend-mode: screen;
-  filter: brightness(1.45);
-  opacity: 0.55;
-  animation: beam-on 1s linear both;
-  animation-delay: calc(var(--k) * 140ms);
-}
-/* no z-index on the stand box either: its pool of light must screen-blend
-   with the room, not only with the stand photo */
+/* no z-index on the stand box, so its shading blends with the room */
 .slot__stand {
   position: absolute;
   left: 0;
@@ -3101,40 +3078,6 @@ img {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) var(--topf), rgba(92, 62, 30, 0.2) calc(var(--topf) + 12%), rgba(64, 40, 16, 0.5) 100%);
   mix-blend-mode: multiply;
 }
-/* the spotlight grazing the wall behind the stand: a bright scallop that
-   comes down from the top and widens down to the stand */
-.slot__scallop {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: calc(var(--base) + var(--w) * var(--ar) * 0.4);
-  width: calc(var(--w) * 1.5);
-  margin-left: calc(var(--w) * -0.75);
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 34% 62% at 50% 74%, rgba(255, 216, 158, 0.42), rgba(255, 204, 140, 0.16) 55%, rgba(255, 200, 130, 0) 100%),
-    radial-gradient(ellipse 18% 30% at 50% 6%, rgba(255, 226, 176, 0.35), rgba(255, 226, 176, 0) 100%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: beam-on 1s linear both;
-  animation-delay: calc(var(--k) * 140ms);
-}
-/* light spilling onto the floor around the base */
-.slot__floorlight {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--base) - var(--w) * 0.14);
-  width: calc(var(--w) * 1.9);
-  height: calc(var(--w) * 0.4);
-  margin-left: calc(var(--w) * -0.95);
-  z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 206, 140, 0.3), rgba(255, 206, 140, 0.1) 60%, rgba(255, 206, 140, 0));
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: beam-on 1s linear both;
-  animation-delay: calc(var(--k) * 140ms);
-}
 /* contact shadow where the stand meets the floor: tight and dark at the
    base, softer further out */
 .slot__shadow {
@@ -3150,20 +3093,6 @@ img {
     radial-gradient(closest-side, rgba(28, 16, 6, 0.62), rgba(28, 16, 6, 0.32) 55%, rgba(28, 16, 6, 0) 100%);
   mix-blend-mode: multiply;
   pointer-events: none;
-}
-/* the spotlight landing on the stand's top */
-.slot__pool {
-  position: absolute;
-  z-index: 3;
-  left: -4%;
-  right: -4%;
-  top: calc(var(--w) * -0.06);
-  height: calc(var(--w) * 0.34);
-  background: url(../img/offers/light-pool.webp) center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
-  opacity: 0.5;
-  animation: beam-on 1s linear both;
-  animation-delay: calc(var(--k) * 140ms);
 }
 /* contact shadow where the item meets the stand */
 .slot__contact {
@@ -3202,13 +3131,6 @@ img {
 .offer-set--bundle .slot__item--at1 { left: 78%; width: calc(var(--w) * 0.21); }
 .offer-set--bundle .slot__contact { left: 10%; right: 10%; }
 
-@keyframes beam-on {
-  0% { opacity: 0; }
-  14% { opacity: 0.42; }
-  20% { opacity: 0.08; }
-  30% { opacity: 0.55; }
-  100% { opacity: 0.55; }
-}
 @keyframes item-in {
   from { opacity: 0; transform: translate(-50%, -14px); }
   to { opacity: 1; transform: translate(-50%, 0); }
@@ -3293,5 +3215,5 @@ img {
   .stage--offers .arrow { top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slot__beam, .slot__pool, .slot__item, .slot__scallop, .slot__floorlight { animation: none; }
+  .slot__item { animation: none; }
 }

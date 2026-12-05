@@ -53,14 +53,16 @@
       "file": "public/img/offers/light-beam.webp",
       "aspect_ratio": "2:3",
       "uses_style_lock": false,
-      "prompt": "A single cone of warm spotlight light (2900K) coming straight down from the top edge of the frame, narrow at the top, widening toward the bottom, soft edges, made visible by very light even haze in the air, gentle falloff so the beam fades before the bottom edge. Nothing else in the image: no fixture, no floor, no objects, no dust specks, no lens flare. Pure black background (#000000) everywhere outside the beam. Smooth gradients with no banding."
+      "prompt": "A single cone of warm spotlight light (2900K) coming straight down from the top edge of the frame, narrow at the top, widening toward the bottom, soft edges, made visible by very light even haze in the air, gentle falloff so the beam fades before the bottom edge. Nothing else in the image: no fixture, no floor, no objects, no dust specks, no lens flare. Pure black background (#000000) everywhere outside the beam. Smooth gradients with no banding.",
+      "status": "not used: the light beams were removed from the offers section on 2026-12-05 (image is in git history)"
     },
     {
       "id": "light-pool",
       "file": "public/img/offers/light-pool.webp",
       "aspect_ratio": "21:9",
       "uses_style_lock": false,
-      "prompt": "A single soft elliptical pool of warm light (2900K) seen from 12 degrees above, as if a spotlight from directly overhead lands on a flat surface: bright centre, smooth falloff to the edge, ellipse about 3 times wider than tall. Pure black background (#000000), nothing else in the image, no texture, no banding."
+      "prompt": "A single soft elliptical pool of warm light (2900K) seen from 12 degrees above, as if a spotlight from directly overhead lands on a flat surface: bright centre, smooth falloff to the edge, ellipse about 3 times wider than tall. Pure black background (#000000), nothing else in the image, no texture, no banding.",
+      "status": "not used: the light beams were removed from the offers section on 2026-12-05 (image is in git history)"
     },
     {
       "id": "fixture",

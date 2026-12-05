@@ -47,9 +47,9 @@ const PRINTS = [
 
 export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumber(byId(id).price), 0)
 
-// The offers section on the home page, right under the film: the hero's room
-// with one spotlight per stand, shining down from above the frame. The lights switch on when the section
-// scrolls into view, and again each time the offer changes.
+// The offers section on the home page, right under the film: the hero's room with
+// the offer's stands. The products come in when the section scrolls into view, and
+// again each time the offer changes.
 export function OffersSection({ onAddOffer }) {
   const [i, setI] = useState(0)
   const [lit, setLit] = useState(false)
@@ -109,22 +109,16 @@ export function OffersSection({ onAddOffer }) {
           ))}
         </div>
 
-        {/* One spotlight per stand. Keyed by offer, so the lights switch on again
-            each time the offer changes. */}
+        {/* Keyed by offer, so the products come in again each time the offer changes */}
         <div className={`offer-set offer-set--${layout}`} key={offer.id}>
           {slots.map((slot, k) => {
             const s = STANDS[slot.stand]
             return (
               <div className={`slot slot--${slot.stand}`} key={k} style={{ '--ar': s.ar, '--k': k, '--topf': `${Math.round((0.21 / s.ar) * 100)}%` }}>
-                {/* where the spotlight grazes the wall behind, and spills on the floor */}
-                <span className="slot__scallop" aria-hidden="true" />
-                <span className="slot__floorlight" aria-hidden="true" />
-                <span className="slot__beam" aria-hidden="true" />
                 <span className="slot__shadow" aria-hidden="true" />
                 <div className="slot__stand">
                   <img className="slot__stand-img" src={s.img} alt="" aria-hidden="true" draggable="false" />
                   <span className="slot__stand-shade" style={{ '--src': maskUrl(s.img) }} aria-hidden="true" />
-                  <span className="slot__pool" aria-hidden="true" />
                   <span className="slot__contact" aria-hidden="true" />
                   {slot.items.map((p, j) => (
                     <div className={`slot__item slot__item--${p.category} slot__item--at${slot.items.length > 1 ? j : 'c'}`} key={p.id}>
