@@ -148,9 +148,11 @@ function CartIcon() {
   )
 }
 
-function Header({ cartCount, onCart, onMenu, solid }) {
+// No background on any page. Inner pages get the compact phone layout; over the dark
+// category film the header turns light.
+function Header({ cartCount, onCart, onMenu, inner, onDark }) {
   return (
-    <header className={`header${solid ? ' header--solid' : ''}`}>
+    <header className={`header${inner ? ' header--inner' : ''}${onDark ? ' header--onDark' : ''}`}>
       {/* VELEN leads; the brands it stocks sit small and quiet beside it */}
       <div className="header__brand">
         <a href={href.home} className="header__home" aria-label="VELEN home">
@@ -842,7 +844,7 @@ export default function App() {
 
   const home = route.page === 'home'
   const header = (
-    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} solid={!home} />
+    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} inner={!home} onDark={route.page === 'category'} />
   )
 
   return (
@@ -852,7 +854,7 @@ export default function App() {
       ) : (
         <>
           {header}
-          <main className="inner" key={`${route.page}-${route.id}`}>
+          <main className={`inner inner--${route.page}`} key={`${route.page}-${route.id}`}>
             {route.page === 'category' && <CategoryPage id={route.id} />}
             {route.page === 'product' && <ProductPage id={route.id} onAdd={add} onOpenCart={() => setCartOpen(true)} />}
             {route.page === 'help' && <HelpPage section={route.id} />}
