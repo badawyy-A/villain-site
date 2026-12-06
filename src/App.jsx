@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { CATEGORIES, CONTACT, DELIVERY, OFFERS, PRODUCTS, SHOES } from './content'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BRANDS, CATEGORIES, CONTACT, DELIVERY, OFFERS, PAYMENTS, PRODUCTS, SHOES, egp, fill, pageByPath, sectionOf, sectionsOf, toHref } from './content'
 import { href, useRoute } from './router'
-import { CategoryPage, HelpPage, Menu, ProductPage } from './pages'
+import { CategoryPage, CustomPage, HelpPage, Menu, ProductPage } from './pages'
 import { OffersSection, offerWas } from './offers'
-
-const N = SHOES.length // the shoes take turns on the stand
+import { Sections } from './sections'
+import { track } from './live'
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
 export const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
@@ -151,6 +151,8 @@ function CartIcon() {
 // No background on any page. Inner pages get the compact phone layout; over the dark
 // category film the header turns light.
 function Header({ cartCount, onCart, onMenu, inner, onDark }) {
+  const p = sectionOf('header', 'header')?.props || {}
+  const logos = BRANDS.filter((b) => b.inHeader && b.logo)
   return (
     <header className={`header${inner ? ' header--inner' : ''}${onDark ? ' header--onDark' : ''}`}>
       {/* VELEN leads; the brands it stocks sit small and quiet beside it */}
@@ -158,16 +160,21 @@ function Header({ cartCount, onCart, onMenu, inner, onDark }) {
         <a href={href.home} className="header__home" aria-label="VELEN home">
           <img className="header__brandmark" src="img/logo-velen.svg" alt="VELEN" />
         </a>
-        <span className="header__stock">
-          <img src="img/logo-nike.png" alt="Nike" />
-          <img src="img/logo-jordan.png" alt="Jordan" />
-        </span>
+        {p.brandLogos !== false && logos.length > 0 && (
+          <span className="header__stock">
+            {logos.map((b) => (
+              <img key={b.id} src={b.logo} alt={b.name} />
+            ))}
+          </span>
+        )}
       </div>
       <div className="header__right">
-        <div className="header__contact">
-          <span>Call us: {CONTACT.phone}</span>
-          <span>Showroom: {CONTACT.showroom}</span>
-        </div>
+        {p.contact !== false && (
+          <div className="header__contact">
+            {CONTACT.phone && <span>Call us: {CONTACT.phone}</span>}
+            {CONTACT.showroom && <span>Showroom: {CONTACT.showroom}</span>}
+          </div>
+        )}
         {/* cart, then the menu at the far right */}
         <div className="header__actions">
           <button className="header__cart" onClick={onCart} aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
@@ -175,7 +182,7 @@ function Header({ cartCount, onCart, onMenu, inner, onDark }) {
             {cartCount > 0 && <span className="header__count">{cartCount}</span>}
           </button>
           <button className="header__menu" onClick={onMenu} aria-label="Menu">
-            <span className="header__menuText">Menu</span>
+            <span className="header__menuText">{p.menuLabel || 'Menu'}</span>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
@@ -188,13 +195,6 @@ function Header({ cartCount, onCart, onMenu, inner, onDark }) {
 
 // ---------- Cart (design mock-up: nothing is charged or sent) ----------
 const toNumber = (price) => Number(String(price).replace(/,/g, ''))
-const egp = (n) => n.toLocaleString('en-US')
-
-const PAYMENT_METHODS = [
-  { id: 'instapay', name: 'InstaPay', note: 'Transfer from any Egyptian bank app' },
-  { id: 'vodafone', name: 'Vodafone Cash', note: 'Pay from your Vodafone Cash wallet' },
-  { id: 'card', name: 'Card', note: 'Visa or Mastercard' },
-]
 
 function PayIcon({ id }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -227,15 +227,20 @@ const lineKey = (id, size) => `${id}|${size || ''}`
 const offerKey = (id) => `offer:${id}`
 
 function Cart({ cart, setCart, onClose }) {
-  const [method, setMethod] = useState('instapay')
-  const lines = Object.entries(cart).map(([key, l]) => {
-    if (l.offer) {
-      const o = OFFERS.find((x) => x.id === l.offer)
-      return { key, ...l, o, items: o.items.map((id) => PRODUCTS.find((x) => x.id === id)), unit: toNumber(o.price) }
-    }
-    const p = PRODUCTS.find((x) => x.id === l.id)
-    return { key, ...l, p, unit: toNumber(p.price) }
-  })
+  const [method, setMethod] = useState(PAYMENTS[0]?.id || '')
+  const [zoneId, setZoneId] = useState(DELIVERY.zones[0]?.id || '')
+  const zone = DELIVERY.zones.find((z) => z.id === zoneId) || DELIVERY.zones[0]
+  const fee = Number(zone?.fee || 0)
+  const lines = Object.entries(cart)
+    .map(([key, l]) => {
+      if (l.offer) {
+        const o = OFFERS.find((x) => x.id === l.offer)
+        return o && { key, ...l, o, items: o.items.map((id) => PRODUCTS.find((x) => x.id === id)), unit: toNumber(o.price) }
+      }
+      const p = PRODUCTS.find((x) => x.id === l.id)
+      return p && { key, ...l, p, unit: toNumber(p.price) }
+    })
+    .filter(Boolean)
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0)
   const count = lines.reduce((n, l) => n + l.qty, 0)
 
@@ -286,19 +291,31 @@ function Cart({ cart, setCart, onClose }) {
               <dd>EGP {egp(subtotal)}</dd>
             </div>
             <div>
-              <dt>Shipping, outside Arish</dt>
-              <dd>{count ? `EGP ${DELIVERY.fee}` : '—'}</dd>
+              <dt>{zone ? `Shipping, ${zone.name.charAt(0).toLowerCase()}${zone.name.slice(1)}` : 'Shipping'}</dt>
+              <dd>{count ? `EGP ${egp(fee)}` : '—'}</dd>
             </div>
             <div className="cart__total">
               <dt>Total</dt>
-              <dd>EGP {egp(subtotal + (count ? DELIVERY.fee : 0))}</dd>
+              <dd>EGP {egp(subtotal + (count ? fee : 0))}</dd>
             </div>
           </dl>
+          {DELIVERY.zones.length > 1 && (
+            <label className="cart__zone">
+              <span>Deliver to</span>
+              <select value={zone?.id} onChange={(e) => setZoneId(e.target.value)}>
+                {DELIVERY.zones.map((z) => (
+                  <option key={z.id} value={z.id}>
+                    {z.name}, {z.days}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         <fieldset className="cart__block cart__pay">
           <legend className="cart__label">Pay with</legend>
-          {PAYMENT_METHODS.map((m) => (
+          {PAYMENTS.map((m) => (
             <label key={m.id} className={`cart__method ${method === m.id ? 'is-on' : ''}`}>
               <input type="radio" name="pay" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
               <PayIcon id={m.id} />
@@ -311,7 +328,7 @@ function Cart({ cart, setCart, onClose }) {
           ))}
         </fieldset>
 
-        <button className="cart__checkout" disabled={!count}>
+        <button className="cart__checkout" disabled={!count} onClick={() => track('checkout')}>
           Checkout
         </button>
       </aside>
@@ -439,19 +456,14 @@ export function Clip({ src, poster }) {
   return <video ref={ref} className="row__video" src={src} poster={poster} muted loop playsInline preload="none" />
 }
 
-// The four promises, between the film and the categories (Figma Make layout)
-const PROMISES = [
-  { n: '01', title: 'Original', line: 'Every pair is authentic, or your money back.' },
-  { n: '02', title: 'Delivery across Egypt', line: '3 days anywhere outside Arish. 60 EGP shipping.' },
-  { n: '03', title: 'Pay your way', line: 'Choose the payment method that works for you.', pay: ['InstaPay', 'Vodafone Cash'] },
-  { n: '04', title: 'Check before you keep', line: "Inspect your pair at the door. Don't like it? Don't take it." },
-]
-
-// Each column reveals once when it scrolls in and stays; nothing replays on scroll back
-export function Promises() {
+// The promises (Figma Make layout). Edited in the dashboard on the home page; other pages
+// show the same ones through a "Promises (same as home)" section.
+export function Promises({ p }) {
   const ref = useRef(null)
+  const props = p || sectionOf('home', 'promises')?.props || { items: [] }
+  const items = props.items || []
   useEffect(() => {
-    const cols = ref.current.querySelectorAll('.promise')
+    const cols = ref.current?.querySelectorAll('.promise') || []
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target) }
@@ -461,32 +473,36 @@ export function Promises() {
     cols.forEach((c) => io.observe(c))
 
     return () => io.disconnect()
-  }, [])
+  }, [items.length])
+  if (!items.length) return null
   return (
-    <section className="promises" ref={ref} aria-labelledby="promises-title">
-      <h2 className="promises__eyebrow" id="promises-title">The VELEN promise</h2>
+    <section className={`promises${props.circleFirst === false ? ' promises--plain' : ''}`} ref={ref} aria-label={props.heading || 'Promises'}>
+      {props.heading && <h2 className="promises__eyebrow">{props.heading}</h2>}
       <div className="promises__grid">
-        {PROMISES.map((p, i) => (
-          <article className="promise" key={p.n} style={{ '--i': i }}>
-            <p className="promise__n" aria-hidden="true">{p.n}</p>
-            <div className="promise__body">
-              <h3 className="promise__title">
-                <span className="promise__mark">
-                  <svg viewBox="0 0 240 112" preserveAspectRatio="none" aria-hidden="true">
-                    <path pathLength="1" d="M8 59C8 18 43 7 119 6c79-1 112 14 113 50 1 36-37 49-113 50C43 107 6 94 8 59Z" />
-                  </svg>
-                  <span>{p.title}</span>
-                </span>
-              </h3>
-              <p className="promise__line">{p.line}</p>
-              {p.pay && (
-                <ul className="promise__pay" aria-label="Accepted payment methods">
-                  {p.pay.map((x) => <li key={x}>{x}</li>)}
-                </ul>
-              )}
-            </div>
-          </article>
-        ))}
+        {items.map((item, i) => {
+          const pay = String(item.extra || '').split(',').map((x) => x.trim()).filter(Boolean)
+          return (
+            <article className="promise" key={i} style={{ '--i': i }}>
+              <p className="promise__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <div className="promise__body">
+                <h3 className="promise__title">
+                  <span className="promise__mark">
+                    <svg viewBox="0 0 240 112" preserveAspectRatio="none" aria-hidden="true">
+                      <path pathLength="1" d="M8 59C8 18 43 7 119 6c79-1 112 14 113 50 1 36-37 49-113 50C43 107 6 94 8 59Z" />
+                    </svg>
+                    <span>{fill(item.title)}</span>
+                  </span>
+                </h3>
+                <p className="promise__line">{fill(item.line)}</p>
+                {pay.length > 0 && (
+                  <ul className="promise__pay" aria-label={item.title}>
+                    {pay.map((x) => <li key={x}>{fill(x)}</li>)}
+                  </ul>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
@@ -494,24 +510,28 @@ export function Promises() {
 
 // Layout from the user's "Shop the collection" design: label bars above and
 // below, and one card per category with its clip filling it. Each card is a link.
-function CategoryRows() {
+export function CategoryRows({ p }) {
+  const cats = (p.categories?.length ? p.categories.map((id) => CATEGORIES.find((c) => c.id === id)) : CATEGORIES).filter(Boolean)
+  if (!cats.length) return null
   return (
-    <section className="shop" aria-labelledby="shop-title">
-      <div className="shop__bar">
-        <h2 id="shop-title">03 / Build your rotation</h2>
-        <span>The pairs. The finishing touches.</span>
-      </div>
-      <div className="shop__grid">
-        {CATEGORIES.map((c, i) => (
+    <section className="shop" aria-label={p.topLeft || 'Shop the collection'}>
+      {(p.topLeft || p.topRight) && (
+        <div className="shop__bar">
+          <h2>{p.topLeft}</h2>
+          <span>{p.topRight}</span>
+        </div>
+      )}
+      <div className={`shop__grid shop__grid--n${cats.length}`}>
+        {cats.map((c, i) => (
           <a key={c.id} className={`shop-card shop-card--${c.id}`} href={href.category(c.id)}>
-            <Clip src={`video/cat-${c.id}.mp4`} poster={`video/cat-${c.id}.jpg`} />
-            <span className="shop-card__label">0{i + 1} / {c.label}</span>
+            {c.film ? <Clip src={c.film} poster={c.poster} /> : c.poster && <img className="row__video" src={c.poster} alt="" />}
+            <span className="shop-card__label">{String(i + 1).padStart(2, '0')} / {c.label}</span>
             <span className="shop-card__body">
               <span className="shop-card__name">{c.name}</span>
               <span className="shop-card__foot">
                 <span className="shop-card__line">{c.line}</span>
                 <span className="shop-card__cta">
-                  Shop {c.name}
+                  {(p.cta || 'Shop {category}').replace(/\{category\}/g, c.name)}
                   <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
                     <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
                   </svg>
@@ -521,47 +541,48 @@ function CategoryRows() {
           </a>
         ))}
       </div>
-      <div className="shop__bar">
-        <span>Good style starts from the ground up.</span>
-        <span>A class above.</span>
-      </div>
+      {(p.bottomLeft || p.bottomRight) && (
+        <div className="shop__bar">
+          <span>{p.bottomLeft}</span>
+          <span>{p.bottomRight}</span>
+        </div>
+      )}
     </section>
   )
 }
 
 // ---------- Footer ----------
+// Columns of links from the dashboard. A link with no address is plain text, and
+// {phone}, {showroom} and {payments} stand for the store's details.
 function Footer() {
+  const p = sectionOf('footer', 'footer')?.props || {}
   return (
     <footer className="footer">
       <nav className="footer__cols" aria-label="Footer">
-        <div>
-          <h3>Shop</h3>
-          <a href={href.category('shoes')}>Shoes</a>
-          <a href={href.category('socks')}>Socks</a>
-        </div>
-        <div>
-          <h3>Help</h3>
-          <a href={href.help('contact')}>Track order</a>
-          <a href={href.help('sizes')}>Size guide</a>
-          <a href={href.help('shipping')}>Shipping and returns</a>
-          <a href={href.help('contact')}>Contact</a>
-        </div>
-        <div>
-          <h3>Showroom</h3>
-          <p>{CONTACT.showroom}</p>
-          <p>{CONTACT.phone}</p>
-        </div>
-        <div>
-          <h3>We accept</h3>
-          <p>{PAYMENT_METHODS.map((m) => m.name).join(', ')}</p>
-        </div>
+        {(p.columns || []).map((col, i) => (
+          <div key={i}>
+            {col.title && <h3>{col.title}</h3>}
+            {(col.links || []).map((l, j) => {
+              const to = toHref(l.to)
+              const label = fill(l.label)
+              if (!label) return null
+              return to ? (
+                <a key={j} href={to} {...(/^https?:/.test(to) ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  {label}
+                </a>
+              ) : (
+                <p key={j}>{label}</p>
+              )
+            })}
+          </div>
+        ))}
       </nav>
       <div className="footer__base">
-        <span>© {new Date().getFullYear()} VELEN</span>
-        <span>A class above.</span>
+        <span>© {new Date().getFullYear()} {CONTACT.name || 'VELEN'}</span>
+        {p.tagline && <span>{p.tagline}</span>}
       </div>
       {/* the wordmark runs edge to edge, with a strip of black under it */}
-      <img className="footer__mark" src="img/logo-velen.svg" alt="" aria-hidden="true" />
+      {p.wordmark !== false && <img className="footer__mark" src="img/logo-velen.svg" alt="" aria-hidden="true" />}
     </footer>
   )
 }
@@ -569,7 +590,7 @@ function Footer() {
 // ---------- Full-width film under the hero ----------
 // Wide cut on desktop, vertical cut on phones. Muted so browsers allow autoplay;
 // it only loads and plays while it is on screen.
-function Film() {
+export function Film({ p }) {
   const ref = useRef(null)
   const [tall] = useState(() => window.matchMedia('(orientation: portrait)').matches) // phones and upright tablets get the 9:16 cut
   // Browsers only let a page start sound after the visitor has clicked or tapped
@@ -637,76 +658,96 @@ function Film() {
     else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen() // iPhone Safari
   }
 
-  const kind = tall ? '9x16' : '16x9'
+  // the phone cut where there is one, the wide cut otherwise
+  const kind = tall && p.videoPhone ? '9x16' : '16x9'
+  const src = kind === '9x16' ? p.videoPhone : p.video || p.videoPhone
+  const poster = kind === '9x16' ? p.posterPhone || p.poster : p.poster || p.posterPhone
+  const lines = String(p.headline || '').split('\n')
   // Layout from the user's "Film transition" design: labels above and below,
   // the film filling a wide box, headline and links laid over it.
   return (
-    <section className={`film film--${kind}`} aria-labelledby="film-title">
-      <div className="film__bar">
-        <span>01 / A VELEN film</span>
-        <span>From the showroom to the streets</span>
-      </div>
+    <section className={`film film--${kind}`} aria-label={p.headline ? lines.join(' ') : 'Film'} style={{ '--shade': (Number(p.shade ?? 18) / 100).toFixed(2) }}>
+      {(p.topLeft || p.topRight) && (
+        <div className="film__bar">
+          <span>{p.topLeft}</span>
+          <span>{p.topRight}</span>
+        </div>
+      )}
       <div className="film__box">
-        <video
-          ref={ref}
-          className="film__video"
-          src={`video/film-${kind}.mp4`}
-          poster={`video/poster-${kind}.jpg`}
-          loop
-          playsInline
-          preload="none"
-        />
+        <video ref={ref} className="film__video" src={src} poster={poster} loop playsInline preload="none" />
         <div className="film__copy">
-          <h2 className="film__title" id="film-title">Off the stand.<br />Into the street.</h2>
-          <p className="film__line">A different perspective. The same obsession.</p>
-          <button className="film__watch" onClick={watch}>
-            Watch the film
-            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
-              <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-            </svg>
-          </button>
+          {p.headline && (
+            <h2 className="film__title">
+              {lines.map((l, i) => (
+                <span key={i}>
+                  {i > 0 && <br />}
+                  {l}
+                </span>
+              ))}
+            </h2>
+          )}
+          {p.line && <p className="film__line">{p.line}</p>}
+          {p.button && (
+            <button className="film__watch" onClick={watch}>
+              {p.button}
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              </svg>
+            </button>
+          )}
         </div>
         <button className="film__sound" onClick={toggle} aria-pressed={!muted}>
           {muted ? 'Sound off' : 'Sound on'}
         </button>
       </div>
-      <div className="film__bar">
-        <span>The culture continues below</span>
-        <span>VELEN / 001</span>
-      </div>
+      {(p.bottomLeft || p.bottomRight) && (
+        <div className="film__bar">
+          <span>{p.bottomLeft}</span>
+          <span>{p.bottomRight}</span>
+        </div>
+      )}
     </section>
   )
 }
 
-// ---------- Home: the stand, the film, offers, the shop, the promise ----------
-function Home({ onAdd, onAddOffer, header, showIntro }) {
+// ---------- The stand: the room with one product at a time ----------
+// Its products, in order, and what hangs on the wall come from the dashboard's
+// "Product stand" section.
+export function Stand({ p, onAdd, header, showIntro, inline }) {
+  const Wrap = inline ? 'div' : 'main' // a stand lower down a page sits inside that page's main
+  const items = useMemo(() => {
+    const picked = (p.products || []).map((id) => PRODUCTS.find((x) => x.id === id)).filter(Boolean)
+    return picked.length ? picked : SHOES.length ? SHOES : PRODUCTS
+  }, [p.products])
+  const N = items.length
   // shown: the product on the stand. leaving: the one sliding off, until its slide ends.
   // Next slides the current product off to the left and brings the new one in from the right;
   // previous does the opposite.
   // dir 'drop': the first product falls onto the stand when the site opens
   const [view, setView] = useState({ shown: 0, leaving: null, dir: 'drop', key: 0 })
-  const [intro, setIntro] = useState(showIntro)
+  const [intro, setIntro] = useState(showIntro && p.intro !== false)
   const endIntro = useCallback(() => {
     introPending = false
     setIntro(false)
   }, [])
 
   const go = useCallback((step) => {
+    if (N < 2) return
     setView((v) => ({
       shown: (((v.shown + step) % N) + N) % N,
       leaving: v.shown,
       dir: step > 0 ? 'next' : 'prev',
       key: v.key + 1,
     }))
-  }, [])
+  }, [N])
 
   // Load every product photo up front so a slide never waits on a download
   useEffect(() => {
-    SHOES.forEach((item) => {
+    items.forEach((item) => {
       const img = new Image()
       img.src = item.image
     })
-  }, [])
+  }, [items])
 
   const clearLeaving = useCallback(() => setView((v) => ({ ...v, leaving: null })), [])
 
@@ -732,10 +773,10 @@ function Home({ onAdd, onAddOffer, header, showIntro }) {
   }
 
   const { shown, leaving, dir, key } = view
+  if (!N) return header || null
 
   return (
-    <>
-    <main className="page">
+    <Wrap className="page">
       <section className="stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <h1 className="sr-only">VELEN. A class above.</h1>
 
@@ -743,7 +784,7 @@ function Home({ onAdd, onAddOffer, header, showIntro }) {
         <div className="room" aria-hidden="true">
           <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
           {/* Framed painting hanging on the back wall, left of the stand */}
-          <img className="room__painting" src="img/painting.webp" alt="" draggable="false" />
+          {p.painting !== false && <img className="room__painting" src="img/painting.webp" alt="" draggable="false" />}
         </div>
 
         {/* Warm yellow light from above, falling off toward the edges of the room */}
@@ -754,7 +795,7 @@ function Home({ onAdd, onAddOffer, header, showIntro }) {
 
         {/* Dripping X-eyed smiley sprayed on the wall, right of the stand. It sits above the
             light layers and is multiplied into everything under it, so it reads as paint. */}
-        <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
+        {p.smiley !== false && <span className="room__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />}
 
         {/* Round white floor stand; the product stands on its top */}
         <div className="podium">
@@ -768,14 +809,14 @@ function Home({ onAdd, onAddOffer, header, showIntro }) {
           {leaving != null && (
             <Product
               key={`out-${key}`}
-              item={SHOES[leaving]}
+              item={items[leaving]}
               motion={dir === 'next' ? 'out-left' : 'out-right'}
               onDone={clearLeaving}
             />
           )}
           <Product
             key={`in-${key}`}
-            item={SHOES[shown]}
+            item={items[shown]}
             motion={dir === 'drop' ? 'drop' : dir === 'next' ? 'in-right' : 'in-left'}
           />
         </div>
@@ -785,26 +826,43 @@ function Home({ onAdd, onAddOffer, header, showIntro }) {
 
         {/* Price printed on the wall, with an add-to-cart button printed the same way.
             Keyed by product so it re-prints with each switch. */}
-        <div className="wallprint" key={`price-${shown}`}>
-          <p className="wallprint__price">
-            <span className="wallprint__cur">EGP</span> {SHOES[shown].price}
-          </p>
-          <button className="wallprint__add" onClick={() => onAdd(SHOES[shown].id, null)}>
-            Add to cart
-          </button>
-        </div>
+        {p.showPrice !== false && (
+          <div className="wallprint" key={`price-${shown}`}>
+            <p className="wallprint__price">
+              <span className="wallprint__cur">EGP</span> {items[shown].price}
+            </p>
+            <button className="wallprint__add" onClick={() => onAdd(items[shown].id, null)}>
+              Add to cart
+            </button>
+          </div>
+        )}
 
-        <Arrow dir="left" onClick={() => go(-1)} />
-        <Arrow dir="right" onClick={() => go(1)} />
-        <p className="sr-only" aria-live="polite">{SHOES[shown].label}, {shown + 1} of {N}</p>
+        {N > 1 && <Arrow dir="left" onClick={() => go(-1)} />}
+        {N > 1 && <Arrow dir="right" onClick={() => go(1)} />}
+        <p className="sr-only" aria-live="polite">{items[shown].label}, {shown + 1} of {N}</p>
       </section>
       {header}
       {intro && <Intro onDone={endIntro} />}
-    </main>
-    <Film />
-    <OffersSection onAddOffer={onAddOffer} />
-    <CategoryRows />
-    <Promises />
+    </Wrap>
+  )
+}
+
+// ---------- Home: the sections of the home page, in the dashboard's order ----------
+// The header floats over the first section when that is the stand.
+function Home({ onAdd, onAddOffer, header, showIntro }) {
+  const sections = sectionsOf('home')
+  const [first, ...rest] = sections
+  if (first?.type === 'hero')
+    return (
+      <>
+        <Stand p={first.props} onAdd={onAdd} header={header} showIntro={showIntro} />
+        <Sections list={rest} ctx={{ onAdd, onAddOffer }} />
+      </>
+    )
+  return (
+    <>
+      {header}
+      <Sections list={sections} ctx={{ onAdd, onAddOffer }} />
     </>
   )
 }
@@ -822,6 +880,7 @@ export default function App() {
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   const addOffer = useCallback((id) => {
+    track('add_to_cart', { product: `offer:${id}` })
     setCart((c) => {
       const k = offerKey(id)
       return { ...c, [k]: { offer: id, qty: (c[k]?.qty || 0) + 1, sizes: c[k]?.sizes || {} } }
@@ -830,34 +889,49 @@ export default function App() {
   }, [])
 
   const add = useCallback((id, size) => {
+    track('add_to_cart', { product: id })
     setCart((c) => {
       const k = lineKey(id, size)
       return { ...c, [k]: { id, size, qty: (c[k]?.qty || 0) + 1 } }
     })
   }, [])
 
-  // a new page closes anything that was open over the last one
+  // a new page closes anything that was open over the last one, and counts as a visit
   useEffect(() => {
     setMenuOpen(false)
     setCartOpen(false)
+    track('page_view')
+    if (route.page === 'product') track('product_view', { product: route.id })
   }, [route.page, route.id])
 
   const home = route.page === 'home'
+  const custom = route.page === 'custom' ? pageByPath(route.id) : null
+  // a page made in the dashboard that starts with the stand gets the home page's floating header
+  const standFirst = custom && sectionsOf(custom.id)[0]?.type === 'hero'
   const header = (
-    <Header cartCount={cartCount} onCart={() => setCartOpen(true)} onMenu={() => setMenuOpen(true)} inner={!home} onDark={route.page === 'category'} />
+    <Header
+      cartCount={cartCount}
+      onCart={() => setCartOpen(true)}
+      onMenu={() => setMenuOpen(true)}
+      inner={!home && !standFirst}
+      onDark={route.page === 'category' && sectionsOf('category')[0]?.type === 'categoryHero'}
+    />
   )
 
   return (
     <>
       {home ? (
         <Home key="home" onAdd={add} onAddOffer={addOffer} header={header} showIntro={introPending} />
+      ) : standFirst ? (
+        <CustomPage key={`custom-${route.id}`} page={custom} header={header} ctx={{ onAdd: add, onAddOffer: addOffer }} />
       ) : (
         <>
           {header}
           <main className={`inner inner--${route.page}`} key={`${route.page}-${route.id}`}>
-            {route.page === 'category' && <CategoryPage id={route.id} />}
-            {route.page === 'product' && <ProductPage id={route.id} onAdd={add} onOpenCart={() => setCartOpen(true)} />}
-            {route.page === 'help' && <HelpPage section={route.id} />}
+            {route.page === 'category' && <CategoryPage id={route.id} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
+            {route.page === 'product' && <ProductPage id={route.id} onAdd={add} onOpenCart={() => setCartOpen(true)} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
+            {route.page === 'help' && <HelpPage section={route.id} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
+            {route.page === 'custom' && <CustomPage page={custom} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
           </main>
         </>
       )}

@@ -50,11 +50,14 @@ export const offerWas = (offer) => offer.items.reduce((sum, id) => sum + toNumbe
 // The offers section on the home page, right under the film: the hero's room with
 // the offer's stands. The products come in when the section scrolls into view, and
 // again each time the offer changes.
-export function OffersSection({ onAddOffer }) {
+export function OffersSection({ onAddOffer, p = {} }) {
+  // the offers picked in the dashboard, in its order; only those that are live
+  const list = p.offers?.length ? p.offers.map((id) => OFFERS.find((o) => o.id === id)).filter(Boolean) : OFFERS
+  const prints = p.prints ? PRINTS.filter((x) => p.prints.includes(x.id)) : PRINTS
   const [i, setI] = useState(0)
   const [lit, setLit] = useState(false)
   const box = useRef(null)
-  const n = OFFERS.length
+  const n = list.length
   const go = useCallback((step) => setI((v) => (v + step + n) % n), [n])
 
   useEffect(() => {
@@ -67,7 +70,7 @@ export function OffersSection({ onAddOffer }) {
       },
       { threshold: 0.45 }
     )
-    io.observe(box.current)
+    if (box.current) io.observe(box.current)
     return () => io.disconnect()
   }, [])
 
@@ -80,7 +83,8 @@ export function OffersSection({ onAddOffer }) {
     if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
   }
 
-  const offer = OFFERS[i]
+  if (!n) return null
+  const offer = list[Math.min(i, n - 1)]
   const slots = slotsFor(offer)
   const was = offerWas(offer)
   const layout = offer.layout === 'bundle' ? 'bundle' : `n${slots.length}`
@@ -100,11 +104,11 @@ export function OffersSection({ onAddOffer }) {
         <span className="offers-dim" aria-hidden="true" />
         {/* spray paint on the wall, kept clear of every offer's stands */}
         <div className="prints" aria-hidden="true">
-          {PRINTS.map((p) => (
+          {prints.map((x) => (
             <span
-              className={`print print--${p.id}`}
-              key={p.id}
-              style={{ '--src': maskUrl(p.src), '--ar': p.ar }}
+              className={`print print--${x.id}`}
+              key={x.id}
+              style={{ '--src': maskUrl(x.src), '--ar': x.ar }}
             />
           ))}
         </div>
@@ -156,8 +160,8 @@ export function OffersSection({ onAddOffer }) {
         <p className="offers-count" aria-hidden="true">
           {i + 1} / {n}
         </p>
-        <Arrow dir="left" onClick={() => go(-1)} />
-        <Arrow dir="right" onClick={() => go(1)} />
+        {n > 1 && <Arrow dir="left" onClick={() => go(-1)} />}
+        {n > 1 && <Arrow dir="right" onClick={() => go(1)} />}
       </div>
     </section>
   )

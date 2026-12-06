@@ -1,0 +1,1457 @@
+{
+ "settings": {
+  "store": {
+   "name": "VELEN",
+   "tagline": "A class above.",
+   "phone": "+20 100 123 4567",
+   "showroom": "Arish, North Sinai",
+   "email": "",
+   "instagram": "",
+   "facebook": "",
+   "tiktok": "",
+   "sample": [
+    "phone"
+   ]
+  },
+  "delivery": {
+   "zones": [
+    {
+     "id": "outside-arish",
+     "name": "Outside Arish",
+     "days": "3 days",
+     "fee": 60
+    }
+   ],
+   "note": "Inspect your order at the door when it arrives. If you don't like it, don't take it."
+  },
+  "payments": [
+   {
+    "id": "instapay",
+    "name": "InstaPay",
+    "note": "Transfer from any Egyptian bank app",
+    "on": true
+   },
+   {
+    "id": "vodafone",
+    "name": "Vodafone Cash",
+    "note": "Pay from your Vodafone Cash wallet",
+    "on": true
+   },
+   {
+    "id": "card",
+    "name": "Card",
+    "note": "Visa or Mastercard",
+    "on": false
+   }
+  ],
+  "currency": "EGP",
+  "palette": [
+   {
+    "id": "plaster",
+    "name": "Plaster",
+    "hex": "#F5F1EA",
+    "use": "Walls, page"
+   },
+   {
+    "id": "plinth",
+    "name": "Cream plinth",
+    "hex": "#FFFAF1",
+    "use": "Stands, panels"
+   },
+   {
+    "id": "spray",
+    "name": "Spray ink",
+    "hex": "#15120F",
+    "use": "Text, buttons"
+   },
+   {
+    "id": "wood",
+    "name": "Warm wood",
+    "hex": "#624535",
+    "use": "Accents"
+   },
+   {
+    "id": "lamplight",
+    "name": "Lamplight",
+    "hex": "#F5BD74",
+    "use": "Highlights"
+   },
+   {
+    "id": "mortar",
+    "name": "Mortar",
+    "hex": "#D9CEC0",
+    "use": "Hairlines"
+   }
+  ],
+  "fonts": [
+   {
+    "role": "Titles",
+    "family": "Anton"
+   },
+   {
+    "role": "Interface and text",
+    "family": "Inter"
+   },
+   {
+    "role": "Prices and main button",
+    "family": "Edo SZ"
+   }
+  ],
+  "seo": {
+   "title": "VELEN",
+   "description": "Original sneakers and socks, delivered across Egypt. A class above.",
+   "image": "video/poster-16x9.jpg"
+  },
+  "accounts": {
+   "customersCanSignUp": true
+  }
+ },
+ "brands": [
+  {
+   "id": "nike",
+   "name": "Nike",
+   "logo": "img/logo-nike.png",
+   "inHeader": true
+  },
+  {
+   "id": "jordan",
+   "name": "Jordan",
+   "logo": "img/logo-jordan.png",
+   "inHeader": true
+  },
+  {
+   "id": "new-balance",
+   "name": "New Balance",
+   "logo": "",
+   "inHeader": false
+  },
+  {
+   "id": "puma",
+   "name": "Puma",
+   "logo": "",
+   "inHeader": false
+  },
+  {
+   "id": "onitsuka",
+   "name": "Onitsuka Tiger",
+   "logo": "",
+   "inHeader": false
+  },
+  {
+   "id": "velen",
+   "name": "VELEN",
+   "logo": "img/logo-velen.svg",
+   "inHeader": false
+  }
+ ],
+ "categories": [
+  {
+   "id": "shoes",
+   "name": "Shoes",
+   "label": "Footwear",
+   "line": "Jordan, Nike, New Balance, Puma and Onitsuka.",
+   "unitOne": "pair",
+   "unitMany": "pairs",
+   "film": "video/cat-shoes.mp4",
+   "poster": "video/cat-shoes.jpg",
+   "visible": true
+  },
+  {
+   "id": "socks",
+   "name": "Socks",
+   "label": "The details",
+   "line": "Crew and ankle socks.",
+   "unitOne": "product",
+   "unitMany": "products",
+   "film": "video/cat-socks.mp4",
+   "poster": "video/cat-socks.jpg",
+   "visible": true
+  }
+ ],
+ "products": [
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "vomero",
+   "name": "Nike Zoom Vomero 5",
+   "brand": "nike",
+   "price": 4850,
+   "images": [
+    "img/vomero.webp"
+   ],
+   "position": 0
+  },
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "nb1906a",
+   "name": "New Balance 1906A",
+   "brand": "new-balance",
+   "price": 5200,
+   "images": [
+    "img/nb1906a.webp"
+   ],
+   "position": 1
+  },
+  {
+   "model": "Air Jordan 1 Low",
+   "colour": "Mocha",
+   "swatch": "#5e4433",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "aj1-mocha",
+   "name": "Air Jordan 1 Low, mocha",
+   "brand": "jordan",
+   "price": 6400,
+   "images": [
+    "img/aj1-mocha.webp"
+   ],
+   "position": 2
+  },
+  {
+   "model": "Air Jordan 1 Low",
+   "colour": "Olive",
+   "swatch": "#5d5640",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "aj1-olive",
+   "name": "Air Jordan 1 Low, olive",
+   "brand": "jordan",
+   "price": 6400,
+   "images": [
+    "img/aj1-olive.webp"
+   ],
+   "position": 3
+  },
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "speedcat",
+   "name": "Puma Speedcat",
+   "brand": "puma",
+   "price": 3900,
+   "images": [
+    "img/speedcat.webp"
+   ],
+   "position": 4
+  },
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.76,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "p6000",
+   "name": "Nike P-6000",
+   "brand": "nike",
+   "price": 4300,
+   "images": [
+    "img/p6000.webp"
+   ],
+   "position": 5
+  },
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.74,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "onitsuka",
+   "name": "Onitsuka Tiger Mexico 66",
+   "brand": "onitsuka",
+   "price": 4600,
+   "images": [
+    "img/shoe-side.webp"
+   ],
+   "position": 6
+  },
+  {
+   "model": "",
+   "colour": "",
+   "swatch": "",
+   "scale": 0.63,
+   "category": "shoes",
+   "status": "active",
+   "compareAt": null,
+   "description": "",
+   "sizes": [
+    {
+     "size": "40",
+     "stock": 0
+    },
+    {
+     "size": "40.5",
+     "stock": 0
+    },
+    {
+     "size": "41",
+     "stock": 0
+    },
+    {
+     "size": "42",
+     "stock": 0
+    },
+    {
+     "size": "42.5",
+     "stock": 0
+    },
+    {
+     "size": "43",
+     "stock": 0
+    },
+    {
+     "size": "44",
+     "stock": 0
+    },
+    {
+     "size": "44.5",
+     "stock": 0
+    },
+    {
+     "size": "45",
+     "stock": 0
+    }
+   ],
+   "onHome": true,
+   "sample": [
+    "price",
+    "sizes"
+   ],
+   "id": "aj1-chicago",
+   "name": "Air Jordan 1 High, Chicago",
+   "brand": "jordan",
+   "price": 7200,
+   "images": [
+    "img/aj1-chicago.webp"
+   ],
+   "position": 7
+  },
+  {
+   "model": "",
+   "colour": "Black with green lightning",
+   "swatch": "",
+   "scale": 0.76,
+   "id": "lightning-crew",
+   "name": "Lightning crew socks",
+   "category": "socks",
+   "brand": "velen",
+   "price": 350,
+   "compareAt": null,
+   "images": [
+    "img/socks-lightning.webp"
+   ],
+   "sizes": [
+    {
+     "size": "One size",
+     "stock": 0
+    }
+   ],
+   "status": "active",
+   "onHome": false,
+   "description": "",
+   "sample": [
+    "name",
+    "price",
+    "sizes"
+   ],
+   "position": 8
+  }
+ ],
+ "offers": [
+  {
+   "id": "chicago",
+   "title": "Air Jordan 1 High, Chicago",
+   "items": [
+    "aj1-chicago"
+   ],
+   "price": 6500,
+   "active": true,
+   "startsAt": "",
+   "endsAt": "",
+   "sample": true
+  },
+  {
+   "id": "vomero-socks",
+   "title": "Vomero 5 with Lightning crew socks",
+   "items": [
+    "vomero",
+    "lightning-crew"
+   ],
+   "price": 4900,
+   "active": true,
+   "startsAt": "",
+   "endsAt": "",
+   "sample": true
+  },
+  {
+   "id": "jordan-lows",
+   "title": "Air Jordan 1 Low, mocha and olive",
+   "items": [
+    "aj1-mocha",
+    "aj1-olive"
+   ],
+   "price": 11900,
+   "active": true,
+   "startsAt": "",
+   "endsAt": "",
+   "sample": true
+  },
+  {
+   "id": "three-pairs",
+   "title": "Speedcat, P-6000 and Mexico 66",
+   "items": [
+    "speedcat",
+    "p6000",
+    "onitsuka"
+   ],
+   "price": 11900,
+   "active": true,
+   "startsAt": "",
+   "endsAt": "",
+   "sample": true
+  }
+ ],
+ "sizeChart": {
+  "title": "Nike men's footwear",
+  "note": "Measure your foot from heel to longest toe, standing, then find that length in the last column.",
+  "rows": [
+   {
+    "eu": "40",
+    "us": "7",
+    "uk": "6",
+    "cm": "24.5"
+   },
+   {
+    "eu": "40.5",
+    "us": "7.5",
+    "uk": "6.5",
+    "cm": "25"
+   },
+   {
+    "eu": "41",
+    "us": "8",
+    "uk": "7",
+    "cm": "25.4"
+   },
+   {
+    "eu": "42",
+    "us": "8.5",
+    "uk": "7.5",
+    "cm": "25.8"
+   },
+   {
+    "eu": "42.5",
+    "us": "9",
+    "uk": "8",
+    "cm": "26.2"
+   },
+   {
+    "eu": "43",
+    "us": "9.5",
+    "uk": "8.5",
+    "cm": "26.7"
+   },
+   {
+    "eu": "44",
+    "us": "10",
+    "uk": "9",
+    "cm": "27.1"
+   },
+   {
+    "eu": "44.5",
+    "us": "10.5",
+    "uk": "9.5",
+    "cm": "27.5"
+   },
+   {
+    "eu": "45",
+    "us": "11",
+    "uk": "10",
+    "cm": "27.9"
+   }
+  ]
+ },
+ "media": [
+  {
+   "id": "img/vomero.webp",
+   "path": "img/vomero.webp",
+   "kind": "image",
+   "alt": "Nike Zoom Vomero 5, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/nb1906a.webp",
+   "path": "img/nb1906a.webp",
+   "kind": "image",
+   "alt": "New Balance 1906A, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/aj1-mocha.webp",
+   "path": "img/aj1-mocha.webp",
+   "kind": "image",
+   "alt": "Air Jordan 1 Low mocha, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/aj1-olive.webp",
+   "path": "img/aj1-olive.webp",
+   "kind": "image",
+   "alt": "Air Jordan 1 Low olive, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/speedcat.webp",
+   "path": "img/speedcat.webp",
+   "kind": "image",
+   "alt": "Puma Speedcat, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/p6000.webp",
+   "path": "img/p6000.webp",
+   "kind": "image",
+   "alt": "Nike P-6000, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/shoe-side.webp",
+   "path": "img/shoe-side.webp",
+   "kind": "image",
+   "alt": "Onitsuka Tiger Mexico 66, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/aj1-chicago.webp",
+   "path": "img/aj1-chicago.webp",
+   "kind": "image",
+   "alt": "Air Jordan 1 High Chicago, side view",
+   "source": "site"
+  },
+  {
+   "id": "img/socks-lightning.webp",
+   "path": "img/socks-lightning.webp",
+   "kind": "image",
+   "alt": "Lightning crew socks on foot forms",
+   "source": "site"
+  },
+  {
+   "id": "img/room.webp",
+   "path": "img/room.webp",
+   "kind": "image",
+   "alt": "The plaster room",
+   "source": "site"
+  },
+  {
+   "id": "img/painting.webp",
+   "path": "img/painting.webp",
+   "kind": "image",
+   "alt": "Painting with a sneaker",
+   "source": "site"
+  },
+  {
+   "id": "img/podium.webp",
+   "path": "img/podium.webp",
+   "kind": "image",
+   "alt": "Cream round stand",
+   "source": "site"
+  },
+  {
+   "id": "img/smiley.webp",
+   "path": "img/smiley.webp",
+   "kind": "image",
+   "alt": "Sprayed X-eyed smiley",
+   "source": "site"
+  },
+  {
+   "id": "img/logo-velen.svg",
+   "path": "img/logo-velen.svg",
+   "kind": "image",
+   "alt": "VELEN wordmark",
+   "source": "site"
+  },
+  {
+   "id": "img/logo-nike.png",
+   "path": "img/logo-nike.png",
+   "kind": "image",
+   "alt": "Nike logo",
+   "source": "site"
+  },
+  {
+   "id": "img/logo-jordan.png",
+   "path": "img/logo-jordan.png",
+   "kind": "image",
+   "alt": "Jordan logo",
+   "source": "site"
+  },
+  {
+   "id": "img/offers/stand-main.webp",
+   "path": "img/offers/stand-main.webp",
+   "kind": "image",
+   "alt": "Offer stand, single",
+   "source": "site"
+  },
+  {
+   "id": "img/offers/stand-tall.webp",
+   "path": "img/offers/stand-tall.webp",
+   "kind": "image",
+   "alt": "Offer stand, tall",
+   "source": "site"
+  },
+  {
+   "id": "img/offers/stand-medium.webp",
+   "path": "img/offers/stand-medium.webp",
+   "kind": "image",
+   "alt": "Offer stand, medium",
+   "source": "site"
+  },
+  {
+   "id": "img/offers/stand-short.webp",
+   "path": "img/offers/stand-short.webp",
+   "kind": "image",
+   "alt": "Offer stand, short",
+   "source": "site"
+  },
+  {
+   "id": "img/offers/stand-wide.webp",
+   "path": "img/offers/stand-wide.webp",
+   "kind": "image",
+   "alt": "Offer stand, wide",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-tag-velen.webp",
+   "path": "img/prints/print-tag-velen.webp",
+   "kind": "image",
+   "alt": "VELEN tag print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-crown.webp",
+   "path": "img/prints/print-crown.webp",
+   "kind": "image",
+   "alt": "Crown print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-original.webp",
+   "path": "img/prints/print-original.webp",
+   "kind": "image",
+   "alt": "100% Original stamp print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-lightning.webp",
+   "path": "img/prints/print-lightning.webp",
+   "kind": "image",
+   "alt": "Lightning bolt print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-class-above.webp",
+   "path": "img/prints/print-class-above.webp",
+   "kind": "image",
+   "alt": "A class above stencil print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-sneaker.webp",
+   "path": "img/prints/print-sneaker.webp",
+   "kind": "image",
+   "alt": "Sneaker outline print",
+   "source": "site"
+  },
+  {
+   "id": "img/prints/print-new-arrow.webp",
+   "path": "img/prints/print-new-arrow.webp",
+   "kind": "image",
+   "alt": "New arrow print",
+   "source": "site"
+  },
+  {
+   "id": "video/poster-16x9.jpg",
+   "path": "video/poster-16x9.jpg",
+   "kind": "image",
+   "alt": "Film still, wide",
+   "source": "site"
+  },
+  {
+   "id": "video/poster-9x16.jpg",
+   "path": "video/poster-9x16.jpg",
+   "kind": "image",
+   "alt": "Film still, tall",
+   "source": "site"
+  },
+  {
+   "id": "video/cat-shoes.jpg",
+   "path": "video/cat-shoes.jpg",
+   "kind": "image",
+   "alt": "Shoes clip still",
+   "source": "site"
+  },
+  {
+   "id": "video/cat-socks.jpg",
+   "path": "video/cat-socks.jpg",
+   "kind": "image",
+   "alt": "Socks clip still",
+   "source": "site"
+  },
+  {
+   "id": "video/film-16x9.mp4",
+   "path": "video/film-16x9.mp4",
+   "kind": "video",
+   "alt": "VELEN film, wide cut",
+   "source": "site"
+  },
+  {
+   "id": "video/film-9x16.mp4",
+   "path": "video/film-9x16.mp4",
+   "kind": "video",
+   "alt": "VELEN film, phone cut",
+   "source": "site"
+  },
+  {
+   "id": "video/cat-shoes.mp4",
+   "path": "video/cat-shoes.mp4",
+   "kind": "video",
+   "alt": "Shoes clip",
+   "source": "site"
+  },
+  {
+   "id": "video/cat-socks.mp4",
+   "path": "video/cat-socks.mp4",
+   "kind": "video",
+   "alt": "Socks clip",
+   "source": "site"
+  }
+ ],
+ "pages": [
+  {
+   "id": "home",
+   "title": "Home",
+   "path": "/",
+   "kind": "page",
+   "sections": [
+    {
+     "id": "hero-1",
+     "type": "hero",
+     "visible": true,
+     "props": {
+      "products": [
+       "vomero",
+       "nb1906a",
+       "aj1-mocha",
+       "aj1-olive",
+       "speedcat",
+       "p6000",
+       "onitsuka",
+       "aj1-chicago"
+      ],
+      "painting": true,
+      "smiley": true,
+      "showPrice": true,
+      "intro": true
+     }
+    },
+    {
+     "id": "film-2",
+     "type": "film",
+     "visible": true,
+     "props": {
+      "topLeft": "01 / A VELEN film",
+      "topRight": "From the showroom to the streets",
+      "headline": "Off the stand.\nInto the street.",
+      "line": "A different perspective. The same obsession.",
+      "button": "Watch the film",
+      "video": "video/film-16x9.mp4",
+      "videoPhone": "video/film-9x16.mp4",
+      "poster": "video/poster-16x9.jpg",
+      "posterPhone": "video/poster-9x16.jpg",
+      "bottomLeft": "The culture continues below",
+      "bottomRight": "VELEN / 001",
+      "shade": 18
+     }
+    },
+    {
+     "id": "offers-3",
+     "type": "offers",
+     "visible": true,
+     "props": {
+      "offers": [
+       "chicago",
+       "vomero-socks",
+       "jordan-lows",
+       "three-pairs"
+      ],
+      "prints": [
+       "tag",
+       "crown",
+       "original",
+       "lightning",
+       "class",
+       "smiley",
+       "sneaker",
+       "new"
+      ]
+     }
+    },
+    {
+     "id": "collection-4",
+     "type": "collection",
+     "visible": true,
+     "props": {
+      "topLeft": "03 / Build your rotation",
+      "topRight": "The pairs. The finishing touches.",
+      "categories": [
+       "shoes",
+       "socks"
+      ],
+      "cta": "Shop {category}",
+      "bottomLeft": "Good style starts from the ground up.",
+      "bottomRight": "A class above."
+     }
+    },
+    {
+     "id": "promises-5",
+     "type": "promises",
+     "visible": true,
+     "props": {
+      "heading": "The VELEN promise",
+      "items": [
+       {
+        "title": "Original",
+        "line": "Every pair is authentic, or your money back.",
+        "extra": ""
+       },
+       {
+        "title": "Delivery across Egypt",
+        "line": "3 days anywhere outside Arish. 60 EGP shipping.",
+        "extra": ""
+       },
+       {
+        "title": "Pay your way",
+        "line": "Choose the payment method that works for you.",
+        "extra": "InstaPay, Vodafone Cash"
+       },
+       {
+        "title": "Check before you keep",
+        "line": "Inspect your pair at the door. Don't like it? Don't take it.",
+        "extra": ""
+       }
+      ],
+      "circleFirst": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "category",
+   "title": "Category page",
+   "path": "/{category}",
+   "kind": "template",
+   "sections": [
+    {
+     "id": "categoryHero-6",
+     "type": "categoryHero",
+     "visible": true,
+     "props": {
+      "tag": "A class above.",
+      "showTag": true
+     },
+     "locked": true
+    },
+    {
+     "id": "productGrid-7",
+     "type": "productGrid",
+     "visible": true,
+     "props": {
+      "sizeFilter": true,
+      "brandFilter": true,
+      "sort": true,
+      "numbers": true,
+      "hoverSizes": true
+     },
+     "locked": true
+    },
+    {
+     "id": "promisesRef-8",
+     "type": "promisesRef",
+     "visible": true,
+     "props": {
+      "note": "Same promises as the home page"
+     }
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "title": "Product page",
+   "path": "/p/{product}",
+   "kind": "template",
+   "sections": [
+    {
+     "id": "productDetail-9",
+     "type": "productDetail",
+     "visible": true,
+     "props": {
+      "smiley": true,
+      "gallery": true,
+      "stickyBar": true,
+      "facts": [
+       {
+        "title": "Original",
+        "line": "Every pair is authentic, or your money back."
+       },
+       {
+        "title": "Delivery",
+        "line": "3 days anywhere outside Arish. 60 EGP shipping."
+       },
+       {
+        "title": "Check before you keep",
+        "line": "Inspect it at the door. Don't like it? Don't take it."
+       },
+       {
+        "title": "Pay",
+        "line": "InstaPay or Vodafone Cash."
+       }
+      ]
+     },
+     "locked": true
+    },
+    {
+     "id": "productsRow-10",
+     "type": "productsRow",
+     "visible": true,
+     "props": {
+      "heading": "More shoes",
+      "source": "category",
+      "category": "shoes",
+      "products": [],
+      "limit": 4,
+      "link": "All shoes"
+     }
+    }
+   ]
+  },
+  {
+   "id": "help",
+   "title": "Help",
+   "path": "/help",
+   "kind": "page",
+   "sections": [
+    {
+     "id": "facts-11",
+     "type": "facts",
+     "visible": true,
+     "props": {
+      "heading": "Shipping and returns",
+      "items": [
+       {
+        "title": "Delivery",
+        "line": "3 days anywhere outside Arish."
+       },
+       {
+        "title": "Shipping",
+        "line": "60 EGP."
+       },
+       {
+        "title": "Check before you keep",
+        "line": "Inspect your order at the door when it arrives. If you don't like it, don't take it."
+       },
+       {
+        "title": "Original",
+        "line": "Every pair is authentic, or your money back."
+       }
+      ]
+     }
+    },
+    {
+     "id": "sizeGuide-12",
+     "type": "sizeGuide",
+     "visible": true,
+     "props": {
+      "heading": "Size guide"
+     }
+    },
+    {
+     "id": "facts-13",
+     "type": "facts",
+     "visible": true,
+     "props": {
+      "heading": "Contact",
+      "items": [
+       {
+        "title": "Phone",
+        "line": "+20 100 123 4567"
+       },
+       {
+        "title": "Showroom",
+        "line": "Arish, North Sinai"
+       },
+       {
+        "title": "Your order",
+        "line": "To check on an order, call us."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "header",
+   "title": "Header",
+   "path": "",
+   "kind": "global",
+   "sections": [
+    {
+     "id": "header-14",
+     "type": "header",
+     "visible": true,
+     "props": {
+      "brandLogos": true,
+      "contact": true,
+      "menuLabel": "Menu"
+     },
+     "locked": true
+    }
+   ]
+  },
+  {
+   "id": "footer",
+   "title": "Footer",
+   "path": "",
+   "kind": "global",
+   "sections": [
+    {
+     "id": "footer-15",
+     "type": "footer",
+     "visible": true,
+     "props": {
+      "columns": [
+       {
+        "title": "Shop",
+        "links": [
+         {
+          "label": "Shoes",
+          "to": "/shoes"
+         },
+         {
+          "label": "Socks",
+          "to": "/socks"
+         }
+        ]
+       },
+       {
+        "title": "Help",
+        "links": [
+         {
+          "label": "Track order",
+          "to": "/help/contact"
+         },
+         {
+          "label": "Size guide",
+          "to": "/help/sizes"
+         },
+         {
+          "label": "Shipping and returns",
+          "to": "/help/shipping"
+         },
+         {
+          "label": "Contact",
+          "to": "/help/contact"
+         }
+        ]
+       },
+       {
+        "title": "Showroom",
+        "links": [
+         {
+          "label": "{showroom}",
+          "to": ""
+         },
+         {
+          "label": "{phone}",
+          "to": ""
+         }
+        ]
+       },
+       {
+        "title": "We accept",
+        "links": [
+         {
+          "label": "{payments}",
+          "to": ""
+         }
+        ]
+       }
+      ],
+      "tagline": "A class above.",
+      "wordmark": true
+     },
+     "locked": true
+    }
+   ]
+  }
+ ],
+ "navigation": {
+  "menu": [
+   {
+    "label": "Home",
+    "to": "/"
+   },
+   {
+    "label": "Shoes",
+    "to": "/shoes"
+   },
+   {
+    "label": "Socks",
+    "to": "/socks"
+   }
+  ],
+  "menuHelp": [
+   {
+    "label": "Shipping and returns",
+    "to": "/help/shipping"
+   },
+   {
+    "label": "Size guide",
+    "to": "/help/sizes"
+   },
+   {
+    "label": "Contact",
+    "to": "/help/contact"
+   }
+  ]
+ }
+}

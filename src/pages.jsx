@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, CONTACT, DELIVERY, PRODUCTS, SHOES, SIZE_CHART } from './content'
+import { CATEGORIES, CONTACT, NAV, PRODUCTS, SIZE_CHART, SIZE_GUIDE, fill, sectionsOf, toHref } from './content'
 import { href } from './router'
-import { Clip, Promises, maskUrl } from './App'
+import { Clip, Stand, maskUrl } from './App'
+import { Sections } from './sections'
 
 const byId = (id) => PRODUCTS.find((p) => p.id === id)
 const inCategory = (id) => PRODUCTS.filter((p) => p.category === id)
@@ -30,15 +31,15 @@ export function Menu({ onClose, route }) {
     }
   }, [onClose])
 
-  const links = [
-    { to: href.home, name: 'Home', on: route.page === 'home' },
-    ...CATEGORIES.map((c) => ({
-      to: href.category(c.id),
-      name: c.name,
-      note: unitLabel(c, listItems(inCategory(c.id)).length),
-      on: route.page === 'category' && route.id === c.id,
-    })),
-  ]
+  // the menu from the dashboard; a link to a category shows how many it has
+  const here = `#/${route.page === 'home' ? '' : route.page === 'category' || route.page === 'custom' ? route.id : route.page === 'help' ? `help/${route.id}` : `p/${route.id}`}`
+  const links = NAV.menu
+    .map((l) => {
+      const to = toHref(l.to) || href.home
+      const cat = CATEGORIES.find((c) => to === href.category(c.id))
+      return { to, name: l.label, note: cat ? unitLabel(cat, listItems(inCategory(cat.id)).length) : '', on: to === here || (to === '#/' && here === '#/') }
+    })
+    .filter((l) => l.name)
 
   return (
     <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
@@ -68,13 +69,18 @@ export function Menu({ onClose, route }) {
         </ul>
         <div className="menu__foot">
           <div className="menu__help">
-            <a href={href.help('shipping')} onClick={onClose}>Shipping and returns</a>
-            <a href={href.help('sizes')} onClick={onClose}>Size guide</a>
-            <a href={href.help('contact')} onClick={onClose}>Contact</a>
+            {NAV.menuHelp.map((l, i) => {
+              const to = toHref(l.to)
+              return to ? (
+                <a key={i} href={to} onClick={onClose}>{l.label}</a>
+              ) : (
+                <span key={i}>{l.label}</span>
+              )
+            })}
           </div>
           <div className="menu__contact">
-            <span>{CONTACT.phone}</span>
-            <span>Showroom: {CONTACT.showroom}</span>
+            {CONTACT.phone && <span>{CONTACT.phone}</span>}
+            {CONTACT.showroom && <span>Showroom: {CONTACT.showroom}</span>}
           </div>
         </div>
       </nav>
@@ -103,27 +109,33 @@ const unitLabel = (cat, n) => {
 
 // Figma's card: the cut-out on a calm stage (four quiet tones in turn), name and price under it.
 // On a mouse, the card lifts and the sizes show along the bottom of the stage.
-function ProductCard({ p, index }) {
+export function ProductCard({ p, index, numbers = true, hoverSizes = true }) {
   const ways = colourways(p).length
+  const soldOut = p.soldOut.length > 0 && p.soldOut.length === p.sizes.length
   return (
-    <li className="card">
+    <li className={`card${soldOut ? ' is-out' : ''}`}>
       <a href={href.product(p.id)} className="card__link">
         <span className={`card__stage card__stage--t${index % 4}`}>
-          <span className="card__n" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          {numbers && <span className="card__n" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>}
           <img src={p.image} alt="" loading="lazy" draggable="false" />
-          <span className="card__sizes">{p.sizes.length === 1 ? p.sizes[0] : `Available sizes · ${sizeSpan(p)}`}</span>
+          {hoverSizes && !soldOut && <span className="card__sizes">{p.sizes.length === 1 ? p.sizes[0] : `Available sizes · ${sizeSpan(p)}`}</span>}
+          {soldOut && <span className="card__out">Sold out</span>}
         </span>
         <span className="card__info">
           <span className="card__name">
             {nameOf(p)}
             {ways > 1 && <span className="card__ways">{ways} colours</span>}
           </span>
-          <span className="card__price">EGP {p.price}</span>
+          <span className="card__price">
+            EGP {p.price}
+            {p.compareAt && <s className="card__was">EGP {p.compareAt}</s>}
+          </span>
         </span>
       </a>
     </li>
   )
 }
+export { colourways, listItems }
 
 // A category with a single product: one large feature instead of a lonely card
 function Feature({ p }) {
@@ -188,14 +200,49 @@ const SORTS = [
   { id: 'high', name: 'Price, high to low' },
 ]
 
-export function CategoryPage({ id }) {
+export function CategoryPage({ id, ctx }) {
   const cat = CATEGORIES.find((c) => c.id === id)
+  if (!cat) return <NotFound />
+  // every category uses the dashboard's category page, section by section
+  return sectionsOf('category').map((sec) =>
+    sec.type === 'categoryHero' ? (
+      <CategoryHero key={sec.id} cat={cat} p={sec.props} />
+    ) : sec.type === 'productGrid' ? (
+      <ProductGrid key={sec.id} cat={cat} p={sec.props} />
+    ) : (
+      <Sections key={sec.id} list={[sec]} ctx={{ ...ctx, category: cat }} />
+    )
+  )
+}
+
+function CategoryHero({ cat, p }) {
+  return (
+    <section className="cat-hero" aria-labelledby="cat-title">
+      <div className="cat-hero__film">
+        {cat.film ? <Clip src={cat.film} poster={cat.poster} /> : cat.poster && <img className="row__video" src={cat.poster} alt="" />}
+      </div>
+      <span className="cat-hero__shade" aria-hidden="true" />
+      <div className="cat-hero__copy shell">
+        <p className="cat-hero__crumb">
+          <span className="cat-hero__dot" aria-hidden="true" />
+          Shop <span aria-hidden="true">/</span> {cat.name}
+        </p>
+        <h1 className="cat-hero__title" id="cat-title">{cat.name}</h1>
+        <p className="cat-hero__line">{cat.line}</p>
+      </div>
+      {p.showTag !== false && p.tag && <span className="cat-hero__tag" aria-hidden="true">{p.tag}</span>}
+    </section>
+  )
+}
+
+function ProductGrid({ cat, p }) {
+  const id = cat.id
   const all = useMemo(() => listItems(inCategory(id)), [id])
-  const brands = useMemo(() => [...new Set(all.map((p) => p.brand))], [all])
+  const brands = useMemo(() => [...new Set(all.map((x) => x.brand))], [all])
   // whole sizes only in the filter; a pick matches any product that comes in that size
   const sizes = useMemo(() => {
     const set = new Set()
-    all.forEach((p) => colourways(p).forEach((w) => w.sizes.length > 1 && w.sizes.forEach((z) => !z.includes('.') && set.add(z))))
+    all.forEach((x) => colourways(x).forEach((w) => w.sizes.length > 1 && w.sizes.forEach((z) => !z.includes('.') && set.add(z))))
     return [...set].sort((a, b) => a - b)
   }, [all])
   const [picked, setPicked] = useState([]) // brands; several can be on at once
@@ -212,91 +259,90 @@ export function CategoryPage({ id }) {
 
   const list = useMemo(() => {
     let l = all.filter(
-      (p) => (!picked.length || picked.includes(p.brand)) && (!eu.length || eu.some((s) => colourways(p).some((w) => w.sizes.includes(s))))
+      (x) => (!picked.length || picked.includes(x.brand)) && (!eu.length || eu.some((z) => colourways(x).some((w) => w.sizes.includes(z))))
     )
     if (sort === 'low') l = [...l].sort((a, b) => toNumber(a.price) - toNumber(b.price))
     if (sort === 'high') l = [...l].sort((a, b) => toNumber(b.price) - toNumber(a.price))
     return l
   }, [all, picked, eu, sort])
 
-  const toggle = (set, v) => set((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v]))
+  const toggle = (set, v) => set((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]))
   const clear = () => {
     setPicked([])
     setEu([])
   }
+  const showSizes = p.sizeFilter !== false && sizes.length > 1
+  const showBrands = p.brandFilter !== false && brands.length > 1
+  const showSort = p.sort !== false
+  const hasTools = showSizes || showBrands || showSort
   const count = unitLabel(cat, list.length)
   const single = all.length === 1
   const applied = [...eu.map((v) => ({ v, label: `EU ${v}`, off: () => toggle(setEu, v) })), ...picked.map((v) => ({ v, label: v, off: () => toggle(setPicked, v) }))]
 
   const filters = (
     <div className="plp__filters">
-      {sizes.length > 1 && (
+      {showSizes && (
         <div className="plp__group" role="group" aria-labelledby="f-size">
           <span className="plp__label" id="f-size">Size (EU)</span>
-          {sizes.map((s) => (
-            <button key={s} className="chip" aria-pressed={eu.includes(s)} onClick={() => toggle(setEu, s)}>
-              {s}
+          {sizes.map((z) => (
+            <button key={z} className="chip" aria-pressed={eu.includes(z)} onClick={() => toggle(setEu, z)}>
+              {z}
             </button>
           ))}
         </div>
       )}
-      {brands.length > 1 && (
+      {showBrands && (
         <div className="plp__group" role="group" aria-labelledby="f-brand">
           <span className="plp__label" id="f-brand">Brand</span>
           {brands.map((b) => (
             <button key={b} className="chip" aria-pressed={picked.includes(b)} onClick={() => toggle(setPicked, b)}>
               {b}
-              <span className="chip__n">{all.filter((p) => p.brand === b).length}</span>
+              <span className="chip__n">{all.filter((x) => x.brand === b).length}</span>
             </button>
           ))}
         </div>
       )}
     </div>
   )
-  const sorter = (
+  const sorter = showSort && (
     <label className="plp__sort">
       <span>Sort</span>
       <select value={sort} onChange={(e) => setSort(e.target.value)}>
-        {SORTS.map((s) => (
-          <option key={s.id} value={s.id}>{s.name}</option>
+        {SORTS.map((x) => (
+          <option key={x.id} value={x.id}>{x.name}</option>
         ))}
       </select>
     </label>
   )
 
+  if (!all.length)
+    return (
+      <section className="plp shell">
+        <p className="plp__none">Nothing here yet. New {cat.unit[1]} are on the way.</p>
+      </section>
+    )
+
   return (
     <>
-      <section className="cat-hero" aria-labelledby="cat-title">
-        <div className="cat-hero__film">
-          <Clip src={`video/cat-${id}.mp4`} poster={`video/cat-${id}.jpg`} />
-        </div>
-        <span className="cat-hero__shade" aria-hidden="true" />
-        <div className="cat-hero__copy shell">
-          <p className="cat-hero__crumb">
-            <span className="cat-hero__dot" aria-hidden="true" />
-            Shop <span aria-hidden="true">/</span> {cat.name}
-          </p>
-          <h1 className="cat-hero__title" id="cat-title">{cat.name}</h1>
-          <p className="cat-hero__line">{cat.line}</p>
-        </div>
-        <span className="cat-hero__tag" aria-hidden="true">A class above.</span>
-      </section>
-
       <section className="plp shell" aria-label={`${cat.name} list`}>
         {!single && (
           <>
             {/* phones: count and one button that opens the filters in a sheet */}
             <div className="plp__bar">
               <span aria-live="polite">{count}</span>
-              <button className="chip plp__open" onClick={() => setSheet(true)}>
-                <FilterIcon />
-                Filter and sort
-              </button>
+              {hasTools && (
+                <button className="chip plp__open" onClick={() => setSheet(true)}>
+                  <FilterIcon />
+                  {showSort && (showSizes || showBrands) ? 'Filter and sort' : showSort ? 'Sort' : 'Filter'}
+                </button>
+              )}
             </div>
-            <div className="plp__tools">
-              {filters}
-              {sorter}
-            </div>
+            {hasTools && (
+              <div className="plp__tools">
+                {filters}
+                {sorter}
+              </div>
+            )}
             <div className="plp__applied">
               <p className="plp__count" aria-live="polite">{count}</p>
               {applied.map((a) => (
@@ -317,8 +363,8 @@ export function CategoryPage({ id }) {
           <Feature p={all[0]} />
         ) : list.length ? (
           <ul className="plp__grid">
-            {list.map((p) => (
-              <ProductCard key={p.id} p={p} index={all.indexOf(p)} />
+            {list.map((x) => (
+              <ProductCard key={x.id} p={x} index={all.indexOf(x)} numbers={p.numbers !== false} hoverSizes={p.hoverSizes !== false} />
             ))}
           </ul>
         ) : (
@@ -327,12 +373,11 @@ export function CategoryPage({ id }) {
           </p>
         )}
       </section>
-      <Promises />
 
       {sheet && (
         <Sheet title="Filter and sort" onClose={() => setSheet(false)}>
           {filters}
-          <div className="sheet__sort">{sorter}</div>
+          {sorter && <div className="sheet__sort">{sorter}</div>}
           <button className="sheet__show" onClick={() => setSheet(false)}>
             Show {count}
           </button>
@@ -345,8 +390,23 @@ export function CategoryPage({ id }) {
 // ---------- Product page ----------
 // The product stands in the room from the home page (only the smiley on the wall, no stand),
 // with Figma's buying column beside it. Up to 4 photos; colourways of a model switch here.
-export function ProductPage({ id, onAdd, onOpenCart }) {
+export function ProductPage({ id, onAdd, onOpenCart, ctx }) {
   const p = byId(id)
+  if (!p) return <NotFound />
+  // the dashboard's product page, section by section
+  return sectionsOf('product').map((sec) =>
+    sec.type === 'productDetail' ? (
+      <ProductDetail key={sec.id} p={p} d={sec.props} onAdd={onAdd} onOpenCart={onOpenCart} />
+    ) : (
+      <Sections key={sec.id} list={[sec]} ctx={{ ...ctx, product: p }} />
+    )
+  )
+}
+
+const withStop = (t) => (/[.!?:]$/.test(t) ? t : `${t}.`)
+
+function ProductDetail({ p, d, onAdd, onOpenCart }) {
+  const id = p.id
   const [size, setSize] = useState(null)
   const [error, setError] = useState(false)
   const [added, setAdded] = useState(false)
@@ -356,8 +416,10 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
   const buyRef = useRef(null)
   const firstSize = useRef(null)
 
+  const available = (z) => !p.soldOut.includes(z)
+  const allOut = p.sizes.length > 0 && p.sizes.every((z) => !available(z))
   useEffect(() => {
-    setSize(p?.sizes.length === 1 ? p.sizes[0] : null)
+    setSize(p.sizes.length === 1 && available(p.sizes[0]) ? p.sizes[0] : null)
     setError(false)
     setAdded(false)
     setGuide(false)
@@ -373,16 +435,13 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
     return () => io.disconnect()
   }, [id])
 
-  if (!p) return <NotFound />
-
   const cat = CATEGORIES.find((c) => c.id === p.category)
   const isShoe = p.category === 'shoes'
   const ways = colourways(p)
-  const more = listItems(SHOES)
-    .filter((x) => (p.model ? x.model !== p.model : x.id !== p.id))
-    .slice(0, 4)
+  const images = d.gallery === false ? p.images.slice(0, 1) : p.images
 
   const add = () => {
+    if (allOut) return
     if (!size) {
       setError(true)
       firstSize.current?.focus()
@@ -403,20 +462,20 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
           <span className="falloff" aria-hidden="true" />
           <span className="tint" aria-hidden="true" />
           <span className="bounce" aria-hidden="true" />
-          <span className="pdp__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />
+          {d.smiley !== false && <span className="pdp__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />}
           <div className="pdp__product" key={`${p.id}-${shot}`}>
             <span className="pdp__contact" aria-hidden="true" />
             <img
               className="pdp__img"
-              src={p.images[shot]}
-              alt={p.images.length > 1 ? `${p.label}, photo ${shot + 1} of ${p.images.length}` : p.label}
+              src={images[shot] || images[0]}
+              alt={images.length > 1 ? `${p.label}, photo ${shot + 1} of ${images.length}` : p.label}
               draggable="false"
             />
           </div>
           <span className="grain" aria-hidden="true" />
-          {p.images.length > 1 && (
+          {images.length > 1 && (
             <div className="pdp__shots" role="group" aria-label="Photos">
-              {p.images.map((src, i) => (
+              {images.map((src, i) => (
                 <button key={src} className="pdp__shot" aria-pressed={i === shot} aria-label={`Photo ${i + 1}`} onClick={() => setShot(i)}>
                   <img src={src} alt="" draggable="false" />
                 </button>
@@ -429,8 +488,12 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
           <nav className="crumbs" aria-label="You are here">
             <a href={href.home}>Home</a>
             <span aria-hidden="true">/</span>
-            <a href={href.category(cat.id)}>{cat.name}</a>
-            <span aria-hidden="true">/</span>
+            {cat && (
+              <>
+                <a href={href.category(cat.id)}>{cat.name}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            )}
             <span aria-current="page">{p.brand}</span>
           </nav>
 
@@ -459,7 +522,11 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
             p.colour && <p className="pdp__colour">{p.colour}</p>
           )}
 
-          <p className="pdp__price">EGP {p.price}</p>
+          <p className="pdp__price">
+            EGP {p.price}
+            {p.compareAt && <s className="pdp__was">EGP {p.compareAt}</s>}
+          </p>
+          {p.description && <p className="pdp__desc">{p.description}</p>}
 
           <div className={`sizes ${error ? 'has-error' : ''}`} role="group" aria-labelledby="size-label">
             <div className="sizes__top">
@@ -478,15 +545,17 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
               {p.sizes.map((s, i) => (
                 <button
                   key={s}
-                  ref={i === 0 ? firstSize : null}
+                  ref={i === p.sizes.findIndex(available) ? firstSize : null}
                   type="button"
                   className="size"
+                  disabled={!available(s)}
                   onClick={() => {
                     setSize(s)
                     setError(false)
                     setAdded(false)
                   }}
                   aria-pressed={size === s}
+                  aria-label={available(s) ? undefined : `${s}, sold out`}
                 >
                   {s}
                 </button>
@@ -494,8 +563,8 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
             </div>
           </div>
 
-          <button ref={buyRef} className="buy" onClick={add}>
-            Add to cart
+          <button ref={buyRef} className="buy" onClick={add} disabled={allOut}>
+            {allOut ? 'Sold out' : 'Add to cart'}
           </button>
           <p className="pdp__status" role="status">
             {error && 'Pick your size first.'}
@@ -509,36 +578,19 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
             )}
           </p>
 
-          <ul className="pdp__facts">
-            <li>
-              <strong>Original.</strong> Every pair is authentic, or your money back.
-            </li>
-            <li>
-              <strong>Delivery.</strong> {DELIVERY.days}. {DELIVERY.fee} EGP shipping.
-            </li>
-            <li>
-              <strong>Check before you keep.</strong> Inspect it at the door. Don't like it? Don't take it.
-            </li>
-            <li>
-              <strong>Pay.</strong> InstaPay or Vodafone Cash.
-            </li>
-          </ul>
+          {(d.facts || []).length > 0 && (
+            <ul className="pdp__facts">
+              {d.facts.map((f, i) => (
+                <li key={i}>
+                  {f.title && <strong>{withStop(fill(f.title))}</strong>} {fill(f.line)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
-      <section className="more shell" aria-labelledby="more-title">
-        <div className="more__head">
-          <h2 id="more-title">{isShoe ? 'More shoes' : 'Shoes to wear them with'}</h2>
-          <a href={href.category('shoes')}>All shoes</a>
-        </div>
-        <ul className="plp__grid">
-          {more.map((x, i) => (
-            <ProductCard key={x.id} p={x} index={i} />
-          ))}
-        </ul>
-      </section>
-
-      {sticky && (
+      {sticky && d.stickyBar !== false && !allOut && (
         <div className="pdp-bar">
           <div className="pdp-bar__what">
             <span>{size ? (isShoe ? `EU ${size}` : size) : 'Pick your size'}</span>
@@ -553,8 +605,8 @@ export function ProductPage({ id, onAdd, onOpenCart }) {
   )
 }
 
-// ---------- Size table (Nike's men's chart, the sizes we carry) ----------
-function SizeTable({ compact }) {
+// ---------- Size table, from the size chart in the dashboard ----------
+export function SizeTable({ compact }) {
   return (
     <div className={`size-table ${compact ? 'size-table--compact' : ''}`}>
       <table>
@@ -578,24 +630,30 @@ function SizeTable({ compact }) {
         </tbody>
       </table>
       <p className="size-table__note">
-        From Nike's men's size chart. Other brands can run slightly differently. Between two sizes? Take the bigger one.
+        {SIZE_GUIDE.title ? `From the ${SIZE_GUIDE.title} size chart. ` : ''}Other brands can run slightly differently. Between two sizes? Take the bigger one.
       </p>
     </div>
   )
 }
 
-// ---------- Help: shipping and returns, size guide, contact ----------
-const HELP = [
-  { id: 'shipping', name: 'Shipping and returns' },
-  { id: 'sizes', name: 'Size guide' },
-  { id: 'contact', name: 'Contact' },
-]
+// ---------- Help: the help page's sections, with a list of them on the side ----------
+// Each part has an address (#/help/shipping, #/help/sizes, #/help/contact) taken from what
+// it is about, so the links in the menu and footer keep working when it is edited.
+export function helpKey(sec, i) {
+  if (sec.type === 'sizeGuide') return 'sizes'
+  const h = String(sec.props?.heading || '').toLowerCase()
+  if (/ship|deliver|return/.test(h)) return 'shipping'
+  if (/contact|call|reach/.test(h)) return 'contact'
+  return h.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `part-${i + 1}`
+}
 
-export function HelpPage({ section }) {
+export function HelpPage({ section, ctx }) {
+  const parts = sectionsOf('help').map((sec, i) => ({ sec, key: helpKey(sec, i) }))
+  const named = parts.filter((x) => x.sec.props?.heading)
   useEffect(() => {
-    if (section === 'shipping') return
+    if (!section || section === parts[0]?.key) return
     document.getElementById(`help-${section}`)?.scrollIntoView({ block: 'start' })
-  }, [section])
+  }, [section]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="help">
@@ -604,75 +662,53 @@ export function HelpPage({ section }) {
         <span>{CONTACT.phone}</span>
       </div>
       <div className="help__body">
-        <nav className="help__nav" aria-label="Help topics">
-          {HELP.map((h) => (
-            <a key={h.id} href={href.help(h.id)} aria-current={section === h.id ? 'true' : undefined}>
-              {h.name}
-            </a>
-          ))}
-        </nav>
+        {named.length > 1 && (
+          <nav className="help__nav" aria-label="Help topics">
+            {named.map(({ sec, key }) => (
+              <a key={sec.id} href={href.help(key)} aria-current={(section || parts[0]?.key) === key ? 'true' : undefined}>
+                {sec.props.heading}
+              </a>
+            ))}
+          </nav>
+        )}
         <div className="help__content">
-          <article id="help-shipping" className="help__part">
-            <h1 className="help__title">Shipping and returns</h1>
-            <dl className="help__list">
-              <div>
-                <dt>Delivery</dt>
-                <dd>{DELIVERY.days}.</dd>
-              </div>
-              <div>
-                <dt>Shipping</dt>
-                <dd>{DELIVERY.fee} EGP.</dd>
-              </div>
-              <div>
-                <dt>Check before you keep</dt>
-                <dd>Inspect your order at the door when it arrives. If you don't like it, don't take it.</dd>
-              </div>
-              <div>
-                <dt>Original</dt>
-                <dd>Every pair is authentic, or your money back.</dd>
-              </div>
-            </dl>
-          </article>
-
-          <article id="help-sizes" className="help__part">
-            <h2 className="help__title">Size guide</h2>
-            <p className="help__text">
-              Measure your foot from heel to longest toe, standing, then find that length in the last column.
-            </p>
-            <SizeTable />
-          </article>
-
-          <article id="help-contact" className="help__part">
-            <h2 className="help__title">Contact</h2>
-            <dl className="help__list">
-              <div>
-                <dt>Phone</dt>
-                <dd>
-                  <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}>{CONTACT.phone}</a>
-                </dd>
-              </div>
-              <div>
-                <dt>Showroom</dt>
-                <dd>{CONTACT.showroom}</dd>
-              </div>
-              <div>
-                <dt>Your order</dt>
-                <dd>To check on an order, call us.</dd>
-              </div>
-            </dl>
-          </article>
+          {parts.map(({ sec, key }, i) => (
+            <article key={sec.id} id={`help-${key}`} className="help__part">
+              <Sections list={[sec]} ctx={{ ...ctx, inHelp: true, first: i === 0 }} />
+            </article>
+          ))}
         </div>
       </div>
     </section>
   )
 }
 
-function NotFound() {
+// ---------- A page made in the dashboard ----------
+export function CustomPage({ page, header, ctx }) {
+  if (!page) return <NotFound page />
+  const sections = sectionsOf(page.id)
+  const [first, ...rest] = sections
+  if (header && first?.type === 'hero')
+    return (
+      <>
+        <Stand p={first.props} onAdd={ctx.onAdd} header={header} showIntro={false} />
+        <Sections list={rest} ctx={ctx} />
+      </>
+    )
+  return <Sections list={sections} ctx={ctx} />
+}
+
+function NotFound({ page }) {
+  const first = CATEGORIES[0]
   return (
     <section className="missing">
-      <h1>This product isn't here</h1>
-      <p>It may have sold out or moved.</p>
-      <a className="missing__link" href={href.category('shoes')}>See all shoes</a>
+      <h1>{page ? "This page isn't here" : "This product isn't here"}</h1>
+      <p>{page ? 'The link may be old.' : 'It may have sold out or moved.'}</p>
+      {first ? (
+        <a className="missing__link" href={href.category(first.id)}>See all {first.name.toLowerCase()}</a>
+      ) : (
+        <a className="missing__link" href={href.home}>Back to the home page</a>
+      )}
     </section>
   )
 }

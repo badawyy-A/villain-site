@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
+import { CATEGORIES } from './content'
 
-// Hash routes, so the site works on GitHub Pages without a server:
+// Hash routes, so the site works on any static host without a server:
 //   #/                home
-//   #/shoes  #/socks  a category
+//   #/shoes  #/socks  a category (any category made in the dashboard)
 //   #/p/<id>          one product
-//   #/help/<section>  shipping, sizes or contact
+//   #/help/<section>  a part of the help page
+//   #/<anything else> a page made in the dashboard, by its address
 export const href = {
   home: '#/',
   category: (id) => `#/${id}`,
@@ -15,8 +17,9 @@ export const href = {
 const read = () => {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
   if (parts[0] === 'p' && parts[1]) return { page: 'product', id: parts[1] }
-  if (parts[0] === 'help') return { page: 'help', id: parts[1] || 'shipping' }
-  if (parts[0] === 'shoes' || parts[0] === 'socks') return { page: 'category', id: parts[0] }
+  if (parts[0] === 'help') return { page: 'help', id: parts[1] || '' }
+  if (parts.length === 1 && CATEGORIES.some((c) => c.id === parts[0])) return { page: 'category', id: parts[0] }
+  if (parts.length) return { page: 'custom', id: parts.join('/') }
   return { page: 'home', id: null }
 }
 
