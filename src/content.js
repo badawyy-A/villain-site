@@ -13,7 +13,7 @@ export let DELIVERY = { zones: [], note: '', local: {} }
 export let CONTACT = {}
 export let PAYMENTS = [] // switched on in the dashboard
 // customer accounts: whether sign up is open, and the share off a new account's first order
-export let ACCOUNTS = { open: true, offer: 0 }
+export let ACCOUNTS = { open: true, offer: 0, wall: { note: '', big: '', line: '' } }
 export let SIZE_CHART = []
 export let SIZE_GUIDE = { title: '', note: '' }
 export let BRANDS = []
@@ -92,9 +92,13 @@ export function applyContent(c) {
   DELIVERY = { zones: settings.delivery?.zones || [], note: settings.delivery?.note || '', local: settings.delivery?.local || {} }
   CONTACT = { ...(settings.store || {}) }
   const acc = settings.accounts || {}
+  const offer = acc.signupOffer?.on ? Math.min(90, Math.max(0, Number(acc.signupOffer.percent) || 0)) : 0
+  // the words brushed on the sign-in wall, set in the dashboard's Offers; {percent} is the discount
+  const words = (k, fallback) => String(acc.signupOffer?.[k] ?? fallback).replaceAll('{percent}', offer)
   ACCOUNTS = {
     open: acc.customersCanSignUp !== false,
-    offer: acc.signupOffer?.on ? Math.min(90, Math.max(0, Number(acc.signupOffer.percent) || 0)) : 0,
+    offer,
+    wall: { note: words('note', 'Create an account'), big: words('big', '{percent}% off'), line: words('line', 'your first order') },
   }
   PAYMENTS = (settings.payments || []).filter((m) => m.on && m.id !== 'card') // no card payments for now
   SIZE_CHART = c.sizeChart?.rows || []

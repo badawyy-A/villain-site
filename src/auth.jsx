@@ -228,9 +228,9 @@ export function AuthDialog({ start = 'signin', onClose }) {
         <div className="auth__print">
           {offer > 0 && ACCOUNTS.open ? (
             <>
-              <p className="auth__printNote">Create an account</p>
-              <p className="auth__printBig">{offer}% off</p>
-              <p className="auth__printLine">your first order</p>
+              {ACCOUNTS.wall.note && <p className="auth__printNote">{ACCOUNTS.wall.note}</p>}
+              {ACCOUNTS.wall.big && <p className="auth__printBig">{ACCOUNTS.wall.big}</p>}
+              {ACCOUNTS.wall.line && <p className="auth__printLine">{ACCOUNTS.wall.line}</p>}
             </>
           ) : (
             <p className="auth__printBig auth__printBig--tag">{CONTACT.tagline || 'A class above.'}</p>
