@@ -210,6 +210,8 @@ const waNumber = (raw) => {
 // Where "in Arish" is measured from: the city centre (Wikipedia, 31.132072 N 33.803376 E). Arish
 // covers 308 km2, about a 10 km circle, so 10 km is the default reach; Settings, Delivery changes it.
 const ARISH = { lat: 31.132072, lng: 33.803376, km: 10 }
+// metres: a fix this close (a phone's GPS, or its Wi-Fi fix, often 65 m) is trusted for the address
+const CLOSE = 100
 const kmBetween = (a, b) => {
   const rad = (d) => (d * Math.PI) / 180
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
@@ -270,7 +272,7 @@ const offerKey = (id) => `offer:${id}`
 function Cart({ cart, setCart, onClose }) {
   const [method, setMethod] = useState(PAYMENTS[0]?.id || '')
   // where the order goes: the customer's location from the phone, or an address they type
-  // gps: { lat, lng, acc (metres), arish: true, false, or null when the fix is too rough to tell }
+  // gps: { lat, lng, acc (metres), arish, street }, kept only for a close fix (see CLOSE)
   const [gps, setGps] = useState(null)
   const [typing, setTyping] = useState(false)
   const [locating, setLocating] = useState(false)
@@ -284,11 +286,10 @@ function Cart({ cart, setCart, onClose }) {
   const [areas, setAreas] = useState(null)
   // delivery inside Arish is free: until the dashboard has an Arish area, Arish orders get that
   const zones = DELIVERY.zones.some(forArish) ? DELIVERY.zones : [...DELIVERY.zones, { id: 'arish', name: 'Arish', days: '', fee: 0, local: true }]
-  const sure = gps && gps.arish !== null
-  const picking = Boolean(typing || (gps && !sure)) // no location, or one too rough to tell
+  const picking = typing // governorate, city and address typed in
   const place = areas?.find((g) => g.en === gov)
   const town = place?.cities.find((c) => c[0] === city)
-  const inArish = sure ? gps.arish : picking && city ? gov === 'North Sinai' && city === 'Arish' : null
+  const inArish = gps ? gps.arish : picking && city ? gov === 'North Sinai' && city === 'Arish' : null
   const choices = inArish === null ? [] : zones.filter((z) => forArish(z) === inArish)
   const zone =
     inArish === null
@@ -300,11 +301,12 @@ function Cart({ cart, setCart, onClose }) {
   useEffect(() => {
     if (picking && !areas) import('./egypt-areas.json').then((m) => setAreas(m.default))
   }, [picking, areas])
-  // a phone's GPS lands within metres; a laptop guesses from the network and can be kilometres off,
-  // so the map pin only goes with the order when the fix is close
-  const precise = gps && gps.acc <= 200
-  const located = Boolean(zone && address.trim())
-  const distance = (m) => (m >= 1000 ? `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km` : `${m} m`)
+  // A phone's GPS lands within metres; a laptop guesses from the network and can be kilometres off.
+  // A close fix fills in the address by itself (typing is optional); a rough one is dropped and the
+  // customer types everything.
+  const precise = Boolean(gps)
+  const located = Boolean(zone && (gps || address.trim()))
+  const distance = (m) => (m >= 1000 ? `${Number((m / 1000).toFixed(m < 10000 ? 1 : 0))} km` : `${m} m`)
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -334,18 +336,19 @@ function Cart({ cart, setCart, onClose }) {
       const centre = { lat: Number(DELIVERY.local.lat) || ARISH.lat, lng: Number(DELIVERY.local.lng) || ARISH.lng }
       const reach = Number(DELIVERY.local.km) || ARISH.km
       const here = { lat: best.latitude, lng: best.longitude }
-      const d = kmBetween(here, centre)
-      const off = best.accuracy / 1000
-      // decided only when the whole circle the device might be in falls on one side
-      const arish = d + off <= reach ? true : d - off > reach ? false : null
       const acc = Math.round(best.accuracy)
-      setGps({ ...here, acc, arish, street: acc <= 200 ? null : '' })
       setZoneId('')
+      if (acc > CLOSE) {
+        setGps(null)
+        setTyping(true)
+        setLocError(`Your device only gave a rough location (about ${distance(acc)} off). Fill in your address below.`)
+        return
+      }
+      setGps({ ...here, acc, arish: kmBetween(here, centre) <= reach, street: null })
       setTyping(false)
-      if (acc <= 200)
-        streetAt(here.lat, here.lng)
-          .catch(() => '')
-          .then((street) => setGps((g) => (g && g.lat === here.lat ? { ...g, street } : g)))
+      streetAt(here.lat, here.lng)
+        .catch(() => '')
+        .then((street) => setGps((g) => (g && g.lat === here.lat ? { ...g, street } : g)))
     }
     const watch = navigator.geolocation.watchPosition(
       ({ coords }) => {
@@ -528,7 +531,7 @@ function Cart({ cart, setCart, onClose }) {
   )
   const addressField = (
     <label className="cart__field">
-      <span>{picking ? 'Address: street, building, floor, landmark' : gps?.street ? 'Building, floor, apartment' : 'Address: street, building, floor'}</span>
+      <span>{picking ? 'Address: street, building, floor, landmark' : 'Building, floor, apartment (optional)'}</span>
       <textarea rows={picking ? 3 : 2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
     </label>
   )
@@ -574,24 +577,19 @@ function Cart({ cart, setCart, onClose }) {
               <div className="cart__pinned">
                 <PinIcon />
                 <span className="cart__pinnedText">
-                  <span className="cart__pinnedName">{gps.arish === null ? 'Inside or outside Arish?' : gps.arish ? 'In Arish' : 'Outside Arish'}</span>
-                  {precise && gps.street !== '' && (
+                  <span className="cart__pinnedName">{gps.arish ? 'In Arish' : 'Outside Arish'}</span>
+                  {gps.street !== '' && (
                     <span className="cart__street" dir="auto">
                       {gps.street ?? 'Finding the street…'}
                     </span>
                   )}
-                  <span className="cart__pinnedNote">
-                    {precise
-                      ? `Accurate to about ${distance(gps.acc)}. Your map pin goes with the order.`
-                      : `Your device only gave a rough location (about ${distance(gps.acc)} off), so no map pin is sent.`}
-                  </span>
-                  {precise && gps.street && <span className="cart__credit">Street from © OpenStreetMap contributors</span>}
+                  <span className="cart__pinnedNote">Accurate to about {distance(gps.acc)}. Your map pin goes with the order.</span>
+                  {gps.street && <span className="cart__credit">Street from © OpenStreetMap contributors</span>}
                 </span>
                 <button className="cart__link" onClick={typeInstead}>
                   Change
                 </button>
               </div>
-              {!sure && placeFields}
               {choices.length > 1 && zoneField}
               {addressField}
             </>
