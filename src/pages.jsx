@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORIES, CONTACT, NAV, PRODUCTS, SIZE_CHART, SIZE_GUIDE, fill, sectionsOf, toHref } from './content'
 import { href } from './router'
-import { Clip, Stand, maskUrl } from './App'
+import { Clip, Stand, ZOOM, maskUrl } from './App'
 import { Sections } from './sections'
 
 const byId = (id) => PRODUCTS.find((p) => p.id === id)
@@ -414,6 +414,35 @@ function ProductDetail({ p, d, onAdd, onOpenCart }) {
   const [shot, setShot] = useState(0)
   const [sticky, setSticky] = useState(false)
   const buyRef = useRef(null)
+  const lensRef = useRef(null)
+
+  // The home stand's hover lens: on a mouse, a round lens magnifies the spot under the
+  // cursor. The photo is fitted inside its box (contain, bottom), so the lens maps the
+  // cursor onto the drawn picture, not the box, and hides over the empty part of the box.
+  const zoomMove = (e) => {
+    const lens = lensRef.current
+    if (e.pointerType !== 'mouse' || !lens) return
+    const img = e.currentTarget
+    const nw = img.naturalWidth
+    const nh = img.naturalHeight
+    if (!nw || !nh) return
+    const box = img.getBoundingClientRect()
+    const k = Math.min(box.width / nw, box.height / nh)
+    const cw = nw * k
+    const ch = nh * k
+    const ox = (box.width - cw) / 2
+    const oy = box.height - ch
+    const x = e.clientX - box.left
+    const y = e.clientY - box.top
+    if (x < ox || x > ox + cw || y < oy || y > oy + ch) return lens.classList.remove('is-on')
+    const dd = lens.offsetWidth
+    lens.style.left = `${x}px`
+    lens.style.top = `${y}px`
+    lens.style.backgroundSize = `${cw * ZOOM}px ${ch * ZOOM}px`
+    lens.style.backgroundPosition = `${dd / 2 - (x - ox) * ZOOM}px ${dd / 2 - (y - oy) * ZOOM}px`
+    lens.classList.add('is-on')
+  }
+  const zoomLeave = () => lensRef.current?.classList.remove('is-on')
   const firstSize = useRef(null)
 
   const available = (z) => !p.soldOut.includes(z)
@@ -468,6 +497,14 @@ function ProductDetail({ p, d, onAdd, onOpenCart }) {
               src={images[shot] || images[0]}
               alt={images.length > 1 ? `${p.label}, photo ${shot + 1} of ${images.length}` : p.label}
               draggable="false"
+              onPointerMove={zoomMove}
+              onPointerLeave={zoomLeave}
+            />
+            <span
+              ref={lensRef}
+              className="product__lens pdp__lens"
+              style={{ backgroundImage: `url("${new URL(images[shot] || images[0], document.baseURI).href}")` }}
+              aria-hidden="true"
             />
           </div>
           <span className="grain" aria-hidden="true" />

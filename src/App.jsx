@@ -8,7 +8,7 @@ import { track } from './live'
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
 export const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
-const ZOOM = 2.6 // how much the hover lens magnifies
+export const ZOOM = 2.6 // how much the hover lens magnifies (home stand and product page)
 
 // One product standing on the stand. `motion` is the slide it plays:
 // 'in-right' / 'in-left' arriving, 'out-left' / 'out-right' leaving, 'drop' falling in, or ''.

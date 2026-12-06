@@ -1153,6 +1153,12 @@ img {
   .product__lens { display: none; }
 }
 
+/* the same lens on the product page, warmed like the product there */
+@media (hover: hover) and (pointer: fine) {
+  .pdp__img { cursor: zoom-in; }
+}
+.pdp__lens { filter: sepia(0.1) saturate(1.05); }
+
 /* =========================================================
    Cart — full screen. Left: black with totals, payment and checkout.
    Right: the room's warm wall colour with the items.
