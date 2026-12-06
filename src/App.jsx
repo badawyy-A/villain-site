@@ -193,18 +193,22 @@ function Header({ cartCount, onCart, onMenu, inner, onDark }) {
   )
 }
 
-// ---------- Cart (design mock-up: nothing is charged or sent) ----------
+// ---------- Cart ----------
+// Checkout happens on WhatsApp: the button opens a chat with the store's number (Settings,
+// Phone and WhatsApp) with the whole order written out; the customer presses send and the
+// store replies to arrange delivery and payment (InstaPay or Vodafone Cash).
 const toNumber = (price) => Number(String(price).replace(/,/g, ''))
+
+// wa.me wants the full international number, digits only: 010… becomes 2010…
+const waNumber = (raw) => {
+  let d = String(raw || '').replace(/\D/g, '')
+  if (d.startsWith('00')) d = d.slice(2)
+  if (d.startsWith('0')) d = `20${d.slice(1)}`
+  return d
+}
 
 function PayIcon({ id }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
-  if (id === 'card')
-    return (
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <rect x="3" y="5.5" width="18" height="13" rx="2" {...common} />
-        <path d="M3 10h18M7 15h4" {...common} />
-      </svg>
-    )
   if (id === 'vodafone')
     return (
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -243,6 +247,41 @@ function Cart({ cart, setCart, onClose }) {
     .filter(Boolean)
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0)
   const count = lines.reduce((n, l) => n + l.qty, 0)
+  const [missing, setMissing] = useState(false)
+
+  // same rule as the red "Choose" boxes below: every line needs its size before checkout
+  const unsized = lines.some((l) =>
+    l.o ? l.items.some((it) => it.sizes.length > 1 && !l.sizes?.[it.id]) : l.p.sizes.length > 0 && !l.size
+  )
+  const pay = PAYMENTS.find((m) => m.id === method)
+  const message = [
+    'Hi VELEN, I would like to order:',
+    '',
+    ...lines.map((l, i) => {
+      if (l.o) {
+        const parts = l.items.map((it) => (it.sizes.length > 1 ? `${it.label}, size ${l.sizes?.[it.id] || '?'}` : it.label))
+        return `${i + 1}. ${l.o.title} offer (${parts.join(' + ')}) x${l.qty}: EGP ${egp(l.unit * l.qty)}`
+      }
+      return `${i + 1}. ${l.p.label}${l.size ? `, size ${l.size}` : ''} x${l.qty}: EGP ${egp(l.unit * l.qty)}`
+    }),
+    '',
+    `Items: EGP ${egp(subtotal)}`,
+    `Shipping${zone ? ` (${zone.name})` : ''}: EGP ${egp(fee)}`,
+    `Total: EGP ${egp(subtotal + fee)}`,
+    ...(pay ? [`Pay with: ${pay.name}`] : []),
+  ].join('\n')
+  // the sample number from the starter settings is someone else's: no checkout until the real one is set
+  const number = CONTACT.sample?.includes('phone') ? '' : waNumber(CONTACT.phone)
+  const whatsapp = `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+
+  const checkout = (e) => {
+    if (!count || unsized) {
+      e.preventDefault()
+      setMissing(true)
+      return
+    }
+    track('checkout')
+  }
 
   const change = (key, step) =>
     setCart((c) => {
@@ -328,9 +367,27 @@ function Cart({ cart, setCart, onClose }) {
           ))}
         </fieldset>
 
-        <button className="cart__checkout" disabled={!count} onClick={() => track('checkout')}>
-          Checkout
-        </button>
+        <a
+          className={`cart__checkout${!count || !number ? ' is-off' : ''}`}
+          href={count && number ? whatsapp : undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-disabled={!count || !number || undefined}
+          onClick={checkout}
+        >
+          Checkout on WhatsApp
+        </a>
+        {missing && unsized ? (
+          <p className="cart__note cart__note--error" role="alert">Pick a size for every item first.</p>
+        ) : (
+          count > 0 && (
+            <p className="cart__note">
+              {number
+                ? 'WhatsApp opens with your order written out. Send it, and we reply to arrange delivery and payment.'
+                : 'Ordering opens soon.'}
+            </p>
+          )
+        )}
       </aside>
 
       {/* Right: the room's colours — what's in the bag */}

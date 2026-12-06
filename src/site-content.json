@@ -36,12 +36,6 @@
     "name": "Vodafone Cash",
     "note": "Pay from your Vodafone Cash wallet",
     "on": true
-   },
-   {
-    "id": "card",
-    "name": "Card",
-    "note": "Visa or Mastercard",
-    "on": false
    }
   ],
   "currency": "EGP",

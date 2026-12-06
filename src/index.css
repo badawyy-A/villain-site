@@ -1319,9 +1319,25 @@ img {
 .cart__checkout:hover {
   opacity: 0.88;
 }
-.cart__checkout:disabled {
+.cart__checkout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.cart__checkout.is-off {
   opacity: 0.3;
   cursor: not-allowed;
+  pointer-events: none;
+}
+.cart__note {
+  margin: calc(12px - clamp(24px, 4.5vh, 44px)) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(241, 236, 228, 0.6);
+}
+.cart__note--error {
+  color: #f1ece4;
 }
 .cart__checkout:focus-visible {
   outline: 2px solid #f1ece4;

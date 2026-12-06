@@ -89,7 +89,7 @@ export function applyContent(c) {
 
   DELIVERY = { zones: settings.delivery?.zones || [], note: settings.delivery?.note || '' }
   CONTACT = { ...(settings.store || {}) }
-  PAYMENTS = (settings.payments || []).filter((m) => m.on)
+  PAYMENTS = (settings.payments || []).filter((m) => m.on && m.id !== 'card') // no card payments for now
   SIZE_CHART = c.sizeChart?.rows || []
   SIZE_GUIDE = { title: c.sizeChart?.title || '', note: c.sizeChart?.note || '' }
   BRANDS = c.brands || []
