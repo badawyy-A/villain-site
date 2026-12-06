@@ -218,6 +218,23 @@ const kmBetween = (a, b) => {
 // a delivery area is for Arish when the dashboard marks it so; older areas go by their name
 const forArish = (z) => z.local ?? (/arish|العريش/i.test(z.name) && !/outside|خارج/i.test(z.name))
 
+// The street address under a close pin, from OpenStreetMap's public Nominatim service: one lookup
+// per tap, far under its limit of one request a second for the whole site, credited where it shows.
+async function streetAt(lat, lng) {
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ar`
+  )
+  if (!res.ok) return ''
+  const { address: a = {} } = await res.json()
+  const parts = [
+    [a.house_number, a.road].filter(Boolean).join(' '),
+    a.neighbourhood || a.quarter || a.suburb || a.hamlet,
+    a.city || a.town || a.village || a.county,
+    a.state,
+  ]
+  return [...new Set(parts.filter(Boolean))].join('، ')
+}
+
 function PinIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -321,9 +338,14 @@ function Cart({ cart, setCart, onClose }) {
       const off = best.accuracy / 1000
       // decided only when the whole circle the device might be in falls on one side
       const arish = d + off <= reach ? true : d - off > reach ? false : null
-      setGps({ ...here, acc: Math.round(best.accuracy), arish })
+      const acc = Math.round(best.accuracy)
+      setGps({ ...here, acc, arish, street: acc <= 200 ? null : '' })
       setZoneId('')
       setTyping(false)
+      if (acc <= 200)
+        streetAt(here.lat, here.lng)
+          .catch(() => '')
+          .then((street) => setGps((g) => (g && g.lat === here.lat ? { ...g, street } : g)))
     }
     const watch = navigator.geolocation.watchPosition(
       ({ coords }) => {
@@ -366,25 +388,53 @@ function Cart({ cart, setCart, onClose }) {
     l.o ? l.items.some((it) => it.sizes.length > 1 && !l.sizes?.[it.id]) : l.p.sizes.length > 0 && !l.size
   )
   const pay = PAYMENTS.find((m) => m.id === method)
+  // The order as the customer sends it on WhatsApp: plain text in WhatsApp's own formatting
+  // (*bold* headings, a numbered list, the totals in a monospace block so the amounts line up)
+  const delivery = [
+    fee === 0 ? 'free' : fee == null ? 'shipping to confirm' : `EGP ${egp(fee)}`,
+    zone?.days && `arrives in ${zone.days}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+  const sums = [
+    ['Items', `EGP ${egp(subtotal)}`],
+    ['Delivery', fee === 0 ? 'Free' : fee == null ? 'To confirm' : `EGP ${egp(fee)}`],
+    ['Total', `EGP ${egp(subtotal + (fee || 0))}`],
+  ]
+  const wide = Math.max(...sums.map(([, v]) => v.length))
   const message = [
-    'Hi VELEN, I would like to order:',
+    'Hi VELEN, I’d like to place this order.',
     '',
-    ...lines.map((l, i) => {
+    '*Order*',
+    ...lines.flatMap((l, i) => {
       if (l.o) {
-        const parts = l.items.map((it) => (it.sizes.length > 1 ? `${it.label}, size ${l.sizes?.[it.id] || '?'}` : it.label))
-        return `${i + 1}. ${l.o.title} offer (${parts.join(' + ')}) x${l.qty}: EGP ${egp(l.unit * l.qty)}`
+        const parts = l.items.map((it) => (it.sizes.length > 1 ? `${it.label} size ${l.sizes?.[it.id] || '?'}` : it.label))
+        return [
+          `${i + 1}. ${l.o.title} (offer)`,
+          `   ${parts.join(', ')}`,
+          `   Qty ${l.qty}: EGP ${egp(l.unit * l.qty)}, was EGP ${egp(offerWas(l.o) * l.qty)}`,
+        ]
       }
-      return `${i + 1}. ${l.p.label}${l.size ? `, size ${l.size}` : ''} x${l.qty}: EGP ${egp(l.unit * l.qty)}`
+      const was = l.p.compareAt ? `, was EGP ${egp(toNumber(l.p.compareAt) * l.qty)}` : ''
+      return [`${i + 1}. ${l.p.label}`, `   ${l.size ? `Size ${l.size}, qty` : 'Qty'} ${l.qty}: EGP ${egp(l.unit * l.qty)}${was}`]
     }),
     '',
-    `Deliver to: ${picking ? [town?.[0], gov].filter(Boolean).join(', ') : zone?.name || ''}${zone?.days ? ` (${zone.days})` : ''}`,
-    ...(precise ? [`Location (within ${distance(gps.acc)}): https://maps.google.com/?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`] : []),
-    ...(address.trim() ? [`Address: ${address.trim().replace(/\s*\n\s*/g, ', ')}`] : []),
+    '*Delivery*',
+    `${picking ? [town?.[0], gov].filter(Boolean).join(', ') : zone?.name || ''} (${delivery})`,
+    ...address
+      .trim()
+      .split(/\s*\n\s*/)
+      .filter(Boolean),
+    ...(precise && gps.street ? [`Map address: ${gps.street}`] : []),
+    ...(precise ? [`https://maps.google.com/?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`, `_Pinned within ${distance(gps.acc)}_`] : []),
     '',
-    `Items: EGP ${egp(subtotal)}`,
-    `Shipping: ${fee === 0 ? 'free' : fee == null ? 'to confirm' : `EGP ${egp(fee)}`}`,
-    `${fee == null ? 'Total before shipping' : 'Total'}: EGP ${egp(subtotal + (fee || 0))}`,
-    ...(pay ? [`Pay with: ${pay.name}`] : []),
+    '*Payment*',
+    pay ? pay.name : 'To agree',
+    '',
+    '```',
+    ...sums.map(([k, v]) => `${k.padEnd(9)}${v.padStart(wide)}`),
+    '```',
+    ...(fee == null ? ['_Delivery fee to be confirmed_'] : []),
   ].join('\n')
   // the sample number from the starter settings is someone else's: no checkout until the real one is set
   const number = CONTACT.sample?.includes('phone') ? '' : waNumber(CONTACT.phone)
@@ -478,7 +528,7 @@ function Cart({ cart, setCart, onClose }) {
   )
   const addressField = (
     <label className="cart__field">
-      <span>{picking ? 'Address: street, building, floor, landmark' : 'Address: street, building, floor'}</span>
+      <span>{picking ? 'Address: street, building, floor, landmark' : gps?.street ? 'Building, floor, apartment' : 'Address: street, building, floor'}</span>
       <textarea rows={picking ? 3 : 2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
     </label>
   )
@@ -525,11 +575,17 @@ function Cart({ cart, setCart, onClose }) {
                 <PinIcon />
                 <span className="cart__pinnedText">
                   <span className="cart__pinnedName">{gps.arish === null ? 'Inside or outside Arish?' : gps.arish ? 'In Arish' : 'Outside Arish'}</span>
+                  {precise && gps.street !== '' && (
+                    <span className="cart__street" dir="auto">
+                      {gps.street ?? 'Finding the street…'}
+                    </span>
+                  )}
                   <span className="cart__pinnedNote">
                     {precise
                       ? `Accurate to about ${distance(gps.acc)}. Your map pin goes with the order.`
                       : `Your device only gave a rough location (about ${distance(gps.acc)} off), so no map pin is sent.`}
                   </span>
+                  {precise && gps.street && <span className="cart__credit">Street from © OpenStreetMap contributors</span>}
                 </span>
                 <button className="cart__link" onClick={typeInstead}>
                   Change
