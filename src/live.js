@@ -5,6 +5,7 @@
 const URL_ = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 export const connected = Boolean(URL_ && KEY)
+export { URL_ as SB_URL, KEY as SB_KEY }
 
 const CACHE = 'velen.site'
 const store = {

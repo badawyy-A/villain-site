@@ -3,6 +3,9 @@ import { CATEGORIES, CONTACT, NAV, PRODUCTS, SIZE_CHART, SIZE_GUIDE, fill, secti
 import { href } from './router'
 import { Clip, Stand, ZOOM, maskUrl } from './App'
 import { Sections } from './sections'
+import { ACCOUNTS } from './content'
+import { Avatar } from './auth'
+import { fullName, useAccount } from './account'
 
 const byId = (id) => PRODUCTS.find((p) => p.id === id)
 const inCategory = (id) => PRODUCTS.filter((p) => p.category === id)
@@ -18,8 +21,9 @@ function Ring() {
 }
 
 // ---------- Menu: black panel from the right, where its button is ----------
-export function Menu({ onClose, route }) {
+export function Menu({ onClose, route, onAuth }) {
   const first = useRef(null)
+  const { ready, user, profile } = useAccount()
   useEffect(() => {
     first.current?.focus()
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -67,6 +71,25 @@ export function Menu({ onClose, route }) {
             </li>
           ))}
         </ul>
+        {/* the account on phones; computers have it in the header */}
+        {ready && (
+          <div className="menu__account">
+            {user ? (
+              <a href={href.account} onClick={onClose}>
+                <Avatar gender={profile?.gender} size={36} />
+                <span>
+                  <span className="menu__accountName">{fullName(profile) || 'Your account'}</span>
+                  <span className="menu__note">Your account</span>
+                </span>
+              </a>
+            ) : (
+              <>
+                <button onClick={() => onAuth('signin')}>Sign in</button>
+                {ACCOUNTS.open && <button onClick={() => onAuth('signup')}>Create account</button>}
+              </>
+            )}
+          </div>
+        )}
         <div className="menu__foot">
           <div className="menu__help">
             {NAV.menuHelp.map((l, i) => {

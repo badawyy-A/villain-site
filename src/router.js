@@ -6,18 +6,21 @@ import { CATEGORIES } from './content'
 //   #/shoes  #/socks  a category (any category made in the dashboard)
 //   #/p/<id>          one product
 //   #/help/<section>  a part of the help page
+//   #/account         the customer's account (sign in, profile, orders)
 //   #/<anything else> a page made in the dashboard, by its address
 export const href = {
   home: '#/',
   category: (id) => `#/${id}`,
   product: (id) => `#/p/${id}`,
   help: (section) => `#/help/${section}`,
+  account: '#/account',
 }
 
 const read = () => {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
   if (parts[0] === 'p' && parts[1]) return { page: 'product', id: parts[1] }
   if (parts[0] === 'help') return { page: 'help', id: parts[1] || '' }
+  if (parts[0] === 'account' && parts.length === 1) return { page: 'account', id: '' }
   if (parts.length === 1 && CATEGORIES.some((c) => c.id === parts[0])) return { page: 'category', id: parts[0] }
   if (parts.length) return { page: 'custom', id: parts.join('/') }
   return { page: 'home', id: null }

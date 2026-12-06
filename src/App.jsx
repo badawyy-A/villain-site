@@ -5,6 +5,9 @@ import { CategoryPage, CustomPage, HelpPage, Menu, ProductPage } from './pages'
 import { OffersSection, offerWas } from './offers'
 import { Sections } from './sections'
 import { track } from './live'
+import { ACCOUNTS } from './content'
+import { account, fullName, startAccount, useAccount } from './account'
+import { AccountPage, AuthDialog, Avatar } from './auth'
 // mask urls must be absolute: a relative url() in a custom property resolves against the CSS file
 export const maskUrl = (path) => `url(${new URL(path, document.baseURI).href})`
 
@@ -150,7 +153,23 @@ function CartIcon() {
 
 // No background on any page. Inner pages get the compact phone layout; over the dark
 // category film the header turns light.
-function Header({ cartCount, onCart, onMenu, inner, onDark }) {
+// Sign in on computers: a word like Menu, or the avatar once signed in. Phones have it in the menu.
+function AccountButton({ onAuth }) {
+  const { ready, user, profile } = useAccount()
+  if (user)
+    return (
+      <a className="header__account header__account--in" href={href.account} aria-label={`Your account${profile?.first_name ? `, ${profile.first_name}` : ''}`}>
+        <Avatar gender={profile?.gender} size={36} />
+      </a>
+    )
+  return (
+    <button className="header__account header__signin" onClick={() => onAuth('signin')} style={ready ? undefined : { visibility: 'hidden' }}>
+      Sign in
+    </button>
+  )
+}
+
+function Header({ cartCount, onCart, onMenu, onAuth, inner, onDark }) {
   const p = sectionOf('header', 'header')?.props || {}
   const logos = BRANDS.filter((b) => b.inHeader && b.logo)
   return (
@@ -177,6 +196,7 @@ function Header({ cartCount, onCart, onMenu, inner, onDark }) {
         )}
         {/* cart, then the menu at the far right */}
         <div className="header__actions">
+          <AccountButton onAuth={onAuth} />
           <button className="header__cart" onClick={onCart} aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
             <CartIcon />
             {cartCount > 0 && <span className="header__count">{cartCount}</span>}
@@ -269,7 +289,14 @@ function PayIcon({ id }) {
 const lineKey = (id, size) => `${id}|${size || ''}`
 const offerKey = (id) => `offer:${id}`
 
-function Cart({ cart, setCart, onClose }) {
+function Cart({ cart, setCart, onClose, onAuth }) {
+  const { user, profile, offer } = useAccount()
+  const [placing, setPlacing] = useState(false)
+  const [placed, setPlaced] = useState(null) // { number, url } once a signed-in order is saved
+  const [saveNote, setSaveNote] = useState('')
+  const placedRef = useRef(false)
+  // a saved order leaves the cart when the cart closes, so it can't be saved twice
+  useEffect(() => () => placedRef.current && setCart({}), [setCart])
   const [method, setMethod] = useState(PAYMENTS[0]?.id || '')
   // where the order goes: the customer's location from the phone, or an address they type
   // gps: { lat, lng, acc (metres), arish, street }, kept only for a close fix (see CLOSE)
@@ -391,6 +418,10 @@ function Cart({ cart, setCart, onClose }) {
     l.o ? l.items.some((it) => it.sizes.length > 1 && !l.sizes?.[it.id]) : l.p.sizes.length > 0 && !l.size
   )
   const pay = PAYMENTS.find((m) => m.id === method)
+  // a signed-in customer's first order: the sign-up offer off the items (the database
+  // works it out again when the order is saved)
+  const discount = user && offer > 0 ? Math.round((subtotal * offer) / 100) : 0
+  const total = subtotal - discount + (fee || 0)
   // The order as the customer sends it on WhatsApp: plain text in WhatsApp's own formatting
   // (*bold* headings, a numbered list, the totals in a monospace block so the amounts line up)
   const delivery = [
@@ -399,15 +430,21 @@ function Cart({ cart, setCart, onClose }) {
   ]
     .filter(Boolean)
     .join(', ')
+  const deliverTo = picking ? [town?.[0], gov].filter(Boolean).join(', ') : zone?.name || ''
+  const writeMessage = (saved) => {
+  const off = saved ? Number(saved.discount) || 0 : discount
   const sums = [
     ['Items', `EGP ${egp(subtotal)}`],
+    ...(off ? [[`${offer || ACCOUNTS.offer}% off`, `-EGP ${egp(off)}`]] : []),
     ['Delivery', fee === 0 ? 'Free' : fee == null ? 'To confirm' : `EGP ${egp(fee)}`],
-    ['Total', `EGP ${egp(subtotal + (fee || 0))}`],
+    ['Total', `EGP ${egp(saved ? Number(saved.total) : total)}`],
   ]
   const wide = Math.max(...sums.map(([, v]) => v.length))
-  const message = [
-    'Hi VELEN, I’d like to place this order.',
+  const label = Math.max(9, ...sums.map(([k]) => k.length + 2))
+  return [
+    saved ? `Hi VELEN, I’ve placed order ${saved.number}.` : 'Hi VELEN, I’d like to place this order.',
     '',
+    ...(user ? ['*Customer*', ...[fullName(profile), profile?.phone, profile?.email || user.email].filter(Boolean), ''] : []),
     '*Order*',
     ...lines.flatMap((l, i) => {
       if (l.o) {
@@ -423,7 +460,7 @@ function Cart({ cart, setCart, onClose }) {
     }),
     '',
     '*Delivery*',
-    `${picking ? [town?.[0], gov].filter(Boolean).join(', ') : zone?.name || ''} (${delivery})`,
+    `${deliverTo} (${delivery})`,
     ...address
       .trim()
       .split(/\s*\n\s*/)
@@ -435,21 +472,61 @@ function Cart({ cart, setCart, onClose }) {
     pay ? pay.name : 'To agree',
     '',
     '```',
-    ...sums.map(([k, v]) => `${k.padEnd(9)}${v.padStart(wide)}`),
+    ...sums.map(([k, v]) => `${k.padEnd(label)}${v.padStart(wide)}`),
     '```',
     ...(fee == null ? ['_Delivery fee to be confirmed_'] : []),
   ].join('\n')
+  }
+  const message = writeMessage(null)
   // the sample number from the starter settings is someone else's: no checkout until the real one is set
   const number = CONTACT.sample?.includes('phone') ? '' : waNumber(CONTACT.phone)
-  const whatsapp = `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+  const waLink = (text) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+  const whatsapp = waLink(message)
 
-  const checkout = (e) => {
+  const checkout = async (e) => {
+    if (placed) return // the link now just opens the same message again
     if (!count || unsized || !located) {
       e.preventDefault()
       setMissing(true)
       return
     }
     track('checkout')
+    if (!user) return // guests: the link opens WhatsApp as it is
+    // Signed in: save the order first, so the message carries its number. The tab is opened
+    // inside the click, where browsers allow it, and pointed at WhatsApp once the order is in.
+    e.preventDefault()
+    const tab = window.open('', '_blank')
+    setPlacing(true)
+    setSaveNote('')
+    let saved = null
+    try {
+      saved = await account.placeOrder({
+        name: fullName(profile),
+        phone: profile?.phone || '',
+        zone: zone.id,
+        payment: method,
+        city: deliverTo,
+        address: [address.trim().replace(/\s*\n\s*/g, ', '), precise && gps.street].filter(Boolean).join(', '),
+        notes: precise ? `Map pin (within ${distance(gps.acc)}): https://maps.google.com/?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}` : '',
+        items: lines.map((l) =>
+          l.o
+            ? { offerId: l.o.id, qty: l.qty, sizes: l.items.map((it) => ({ item: it.label, size: l.sizes?.[it.id] || '' })) }
+            : { productId: l.p.id, size: l.size || '', qty: l.qty }
+        ),
+      })
+    } catch {
+      setSaveNote('We couldn’t save this order to your account, but the WhatsApp message has everything.')
+    }
+    const url = waLink(writeMessage(saved))
+    if (tab) {
+      tab.opener = null
+      tab.location.href = url
+    } else window.location.href = url
+    if (saved) {
+      placedRef.current = true
+      setPlaced({ number: saved.number, url })
+    }
+    setPlacing(false)
   }
 
   const change = (key, step) =>
@@ -559,15 +636,38 @@ function Cart({ cart, setCart, onClose }) {
               <dt>Items ({count})</dt>
               <dd>EGP {egp(subtotal)}</dd>
             </div>
+            {discount > 0 && (
+              <div className="cart__discount">
+                <dt>First order, {offer}% off</dt>
+                <dd>−EGP {egp(discount)}</dd>
+              </div>
+            )}
             <div>
               <dt>{zone ? `Shipping, ${zone.name.replace(/^(Outside|Inside)\b/, (w) => w.toLowerCase())}` : 'Shipping'}</dt>
               <dd>{!count ? '—' : !zone ? 'After your address' : shipping}</dd>
             </div>
             <div className="cart__total">
               <dt>{count && zone && fee == null ? 'Total before shipping' : 'Total'}</dt>
-              <dd>EGP {egp(subtotal + (count && fee ? fee : 0))}</dd>
+              <dd>EGP {egp(subtotal - discount + (count && fee ? fee : 0))}</dd>
             </div>
           </dl>
+          {user ? (
+            <p className="cart__who">
+              <Avatar gender={profile?.gender} size={24} />
+              <span>Ordering as {fullName(profile) || profile?.email || user.email}</span>
+            </p>
+          ) : (
+            ACCOUNTS.open &&
+            ACCOUNTS.offer > 0 &&
+            count > 0 && (
+              <p className="cart__perk">
+                <button className="cart__link" onClick={() => onAuth('signup')}>
+                  Create an account
+                </button>{' '}
+                and get {ACCOUNTS.offer}% off this order.
+              </p>
+            )
+          )}
         </div>
 
         <div className="cart__block cart__where">
@@ -632,16 +732,23 @@ function Cart({ cart, setCart, onClose }) {
         </fieldset>
 
         <a
-          className={`cart__checkout${!count || !number ? ' is-off' : ''}`}
-          href={count && number ? whatsapp : undefined}
+          className={`cart__checkout${!count || !number || placing ? ' is-off' : ''}`}
+          href={placed ? placed.url : count && number ? whatsapp : undefined}
           target="_blank"
           rel="noopener noreferrer"
-          aria-disabled={!count || !number || undefined}
+          aria-disabled={!count || !number || placing || undefined}
           onClick={checkout}
         >
-          Checkout on WhatsApp
+          {placing ? 'Saving your order…' : placed ? 'Open WhatsApp again' : 'Checkout on WhatsApp'}
         </a>
-        {missing && (unsized || !located) ? (
+        {placed ? (
+          <p className="cart__note cart__note--done" role="status">
+            Order {placed.number} is saved to <a href="#/account" onClick={onClose}>your account</a>. Send the WhatsApp message, and we reply to
+            confirm delivery and payment.
+          </p>
+        ) : saveNote ? (
+          <p className="cart__note" role="status">{saveNote}</p>
+        ) : missing && (unsized || !located) ? (
           <p className="cart__note cart__note--error" role="alert">
             {unsized
               ? 'Pick a size for every item first.'
@@ -1206,6 +1313,14 @@ export default function App() {
   const [cart, setCart] = useState({})
   const [cartOpen, setCartOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [authView, setAuthView] = useState(null) // 'signin' or 'signup' while the account dialog is open
+  const closeAuth = useCallback(() => setAuthView(null), [])
+  const openAuth = useCallback((view) => {
+    setMenuOpen(false)
+    setCartOpen(false)
+    setAuthView(view)
+  }, [])
+  useEffect(() => startAccount(), [])
   const cartCount = Object.values(cart).reduce((n, l) => n + l.qty, 0)
   const closeCart = useCallback(() => setCartOpen(false), [])
   const closeMenu = useCallback(() => setMenuOpen(false), [])
@@ -1231,6 +1346,7 @@ export default function App() {
   useEffect(() => {
     setMenuOpen(false)
     setCartOpen(false)
+    setAuthView(null)
     track('page_view')
     if (route.page === 'product') track('product_view', { product: route.id })
   }, [route.page, route.id])
@@ -1244,6 +1360,7 @@ export default function App() {
       cartCount={cartCount}
       onCart={() => setCartOpen(true)}
       onMenu={() => setMenuOpen(true)}
+      onAuth={openAuth}
       inner={!home && !standFirst}
       onDark={route.page === 'category' && sectionsOf('category')[0]?.type === 'categoryHero'}
     />
@@ -1262,13 +1379,15 @@ export default function App() {
             {route.page === 'category' && <CategoryPage id={route.id} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
             {route.page === 'product' && <ProductPage id={route.id} onAdd={add} onOpenCart={() => setCartOpen(true)} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
             {route.page === 'help' && <HelpPage section={route.id} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
+            {route.page === 'account' && <AccountPage onAuth={openAuth} />}
             {route.page === 'custom' && <CustomPage page={custom} ctx={{ onAdd: add, onAddOffer: addOffer }} />}
           </main>
         </>
       )}
       <Footer />
-      {menuOpen && <Menu onClose={closeMenu} route={route} />}
-      {cartOpen && <Cart cart={cart} setCart={setCart} onClose={closeCart} />}
+      {menuOpen && <Menu onClose={closeMenu} route={route} onAuth={openAuth} />}
+      {cartOpen && <Cart cart={cart} setCart={setCart} onClose={closeCart} onAuth={openAuth} />}
+      {authView && <AuthDialog start={authView} onClose={closeAuth} />}
     </>
   )
 }
