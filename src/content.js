@@ -9,7 +9,7 @@ export let PRODUCTS = [] // only products marked "On the website", with at least
 export let SHOES = []
 export let CATEGORIES = []
 export let OFFERS = [] // live offers whose products are all on the website
-export let DELIVERY = { zones: [], note: '' }
+export let DELIVERY = { zones: [], note: '', local: {} }
 export let CONTACT = {}
 export let PAYMENTS = [] // switched on in the dashboard
 export let SIZE_CHART = []
@@ -87,7 +87,7 @@ export function applyContent(c) {
     .sort(byPosition)
     .map((o) => ({ id: o.id, title: o.title, items: o.items, price: egp(o.price), layout: offerLayout(o.items, PRODUCTS) }))
 
-  DELIVERY = { zones: settings.delivery?.zones || [], note: settings.delivery?.note || '' }
+  DELIVERY = { zones: settings.delivery?.zones || [], note: settings.delivery?.note || '', local: settings.delivery?.local || {} }
   CONTACT = { ...(settings.store || {}) }
   PAYMENTS = (settings.payments || []).filter((m) => m.on && m.id !== 'card') // no card payments for now
   SIZE_CHART = c.sizeChart?.rows || []
