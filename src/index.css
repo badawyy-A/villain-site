@@ -2603,15 +2603,14 @@ img {
 }
 
 /* ---------- Product page ----------
-   The room from the home page with only the smiley on the wall; the product stands on
-   the floor (no stand). Measured inside the stage, so it works as a column or full width. */
+   Only the wall: the room photo is placed so its floor sits below the frame, the smiley
+   stays on the wall, and the product hangs in front of it. Measured inside the stage, so
+   it works as a column or full width. */
 .pdp { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--mortar); }
 .pdp__stage {
-  /* low camera, like a product photo: the product stands on the floor and the
-     wall-floor line runs just behind its sole */
-  --base: 11cqh;                                  /* where the product stands, from the bottom */
-  --hz: calc(100cqh - var(--base) - 3cqh);        /* wall-floor line */
-  --horizon: var(--hz);                           /* for the room's floor and corner shading */
+  --hz: 112cqh;                                   /* the wall-floor line, kept below the frame */
+  --horizon: var(--hz);
+  --base: 11cqh;
   --bulb: 50% -6svh;                              /* light from just above the frame */
   --pb: var(--base);
   --sw: 60cqw;
@@ -2638,7 +2637,7 @@ img {
   position: absolute;
   z-index: 2;
   left: calc(92cqw - var(--gh) * 1.028);
-  top: calc(var(--hz) - 70cqh);
+  top: 16cqh;
   height: var(--gh);
   aspect-ratio: 1014 / 986;
   background: #0b0907;
@@ -2649,39 +2648,42 @@ img {
   filter: blur(0.25px);
   pointer-events: none;
 }
+.pdp__stage .room::before,
+.pdp__stage .room::after { display: none; }
+/* no floor, so no glow where a floor would catch the light */
+.pdp__stage .bounce {
+  background: radial-gradient(circle at var(--bulb), rgba(255, 226, 170, 0.42) 0, rgba(255, 214, 150, 0.3) 16vmax, rgba(255, 200, 120, 0.12) 32vmax, transparent 50vmax);
+}
+
+/* Every photo is fitted into the same box, so every product shows at the same size.
+   The dashboard trims the empty space around each photo when it is added; the box is as
+   wide as a shoe seen from the side, so a side view fills its width and a back or
+   three-quarter view fills its height, which keeps one shoe the same size in every shot.
+   Photos sit on the box's bottom edge, so switching shots never moves the sole. */
+.pdp__stage { --box-w: min(58cqw, 92cqh); --box-h: calc(var(--box-w) * 0.5); --box-y: 66cqh; }
+.pdp__stage--socks { --box-h: min(50cqh, 40cqw); --box-w: calc(var(--box-h) * 1.1); }
+@media (max-width: 767px) {
+  .pdp__stage { --box-w: min(84cqw, 120cqh); --box-y: 64cqh; }
+  .pdp__stage--socks { --box-h: min(52cqh, 50cqw); --box-w: calc(var(--box-h) * 1.1); }
+}
 .pdp__product {
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: var(--base);
-  width: min(56cqw, 70cqh);
+  top: calc(var(--box-y) - var(--box-h) / 2);
+  width: var(--box-w);
+  height: var(--box-h);
   transform: translateX(-50%);
   animation: pdp-in 0.8s var(--ease) both;
-}
-.pdp__stage--socks .pdp__product { width: min(30cqw, 40cqh); }
-@media (max-width: 767px) {
-  .pdp__product { width: min(80cqw, 64cqh); }
-  .pdp__stage--socks .pdp__product { width: min(40cqw, 46cqh); }
 }
 .pdp__img {
   position: relative;
   display: block;
   width: 100%;
-  height: auto;
-  filter: sepia(0.1) saturate(1.05) drop-shadow(0 14px 18px rgba(110, 80, 30, 0.16));
-}
-/* contact shadow on the floor, darkest right under the sole */
-.pdp__contact {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 100%;
-  aspect-ratio: 9 / 1;
-  transform: translate(-50%, 42%);
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, rgba(36, 22, 8, 0.62), rgba(36, 22, 8, 0.2) 52%, transparent),
-    radial-gradient(50% 30% at 50% 50%, rgba(28, 16, 6, 0.45), transparent);
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: sepia(0.1) saturate(1.05) drop-shadow(0 16px 22px rgba(90, 62, 24, 0.22));
 }
 @keyframes pdp-in { from { opacity: 0; transform: translate(-50%, -24px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .pdp__shots { position: absolute; z-index: 7; left: 16px; bottom: 16px; display: flex; gap: 8px; }

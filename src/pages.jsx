@@ -464,7 +464,6 @@ function ProductDetail({ p, d, onAdd, onOpenCart }) {
           <span className="bounce" aria-hidden="true" />
           {d.smiley !== false && <span className="pdp__smiley" style={{ '--src': maskUrl('img/smiley.webp') }} aria-hidden="true" />}
           <div className="pdp__product" key={`${p.id}-${shot}`}>
-            <span className="pdp__contact" aria-hidden="true" />
             <img
               className="pdp__img"
               src={images[shot] || images[0]}
