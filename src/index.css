@@ -2603,9 +2603,9 @@ img {
 }
 
 /* ---------- Product page ----------
-   Only the wall: the room photo is placed so its floor sits below the frame, the smiley
-   stays on the wall, and the product hangs in front of it. Measured inside the stage, so
-   it works as a column or full width. */
+   Only the wall: the room photo is placed so its floor sits below the frame, and the
+   product fills the panel in front of it. Measured inside the stage, so it works as a
+   column or full width. */
 .pdp { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--mortar); }
 .pdp__stage {
   --hz: 112cqh;                                   /* the wall-floor line, kept below the frame */
@@ -2632,22 +2632,6 @@ img {
   transform: translateX(-50%);
   filter: blur(0.25px);
 }
-.pdp__smiley {
-  --gh: min(30cqh, 36cqw);
-  position: absolute;
-  z-index: 2;
-  left: calc(92cqw - var(--gh) * 1.028);
-  top: 16cqh;
-  height: var(--gh);
-  aspect-ratio: 1014 / 986;
-  background: #0b0907;
-  -webkit-mask: var(--src) center / contain no-repeat;
-  mask: var(--src) center / contain no-repeat;
-  mix-blend-mode: multiply;
-  opacity: 0.94;
-  filter: blur(0.25px);
-  pointer-events: none;
-}
 .pdp__stage .room::before,
 .pdp__stage .room::after { display: none; }
 /* no floor, so no glow where a floor would catch the light */
@@ -2655,16 +2639,17 @@ img {
   background: radial-gradient(circle at var(--bulb), rgba(255, 226, 170, 0.42) 0, rgba(255, 214, 150, 0.3) 16vmax, rgba(255, 200, 120, 0.12) 32vmax, transparent 50vmax);
 }
 
-/* Every photo is fitted into the same box, so every product shows at the same size.
-   The dashboard trims the empty space around each photo when it is added; the box is as
-   wide as a shoe seen from the side, so a side view fills its width and a back or
-   three-quarter view fills its height, which keeps one shoe the same size in every shot.
-   Photos sit on the box's bottom edge, so switching shots never moves the sole. */
-.pdp__stage { --box-w: min(58cqw, 92cqh); --box-h: calc(var(--box-w) * 0.5); --box-y: 66cqh; }
-.pdp__stage--socks { --box-h: min(50cqh, 40cqw); --box-w: calc(var(--box-h) * 1.1); }
+/* The product fills the panel: every photo is fitted into one box nearly as wide as the
+   panel (the dashboard trims the empty space around each photo, so the product itself
+   reaches the edges). The box has a shoe's side-view shape, so a side view spans the
+   panel and a back or three-quarter view fills its height, which keeps one shoe close to
+   the same size in every shot. Photos sit on the box's bottom edge, so switching shots
+   never moves the sole. Socks get an upright box. */
+.pdp__stage { --box-w: min(90cqw, 126cqh); --box-h: calc(var(--box-w) / 1.8); --box-y: 48cqh; }
+.pdp__stage--socks { --box-h: min(74cqh, 100cqw); --box-w: var(--box-h); --box-y: 50cqh; }
 @media (max-width: 767px) {
-  .pdp__stage { --box-w: min(84cqw, 120cqh); --box-y: 64cqh; }
-  .pdp__stage--socks { --box-h: min(52cqh, 50cqw); --box-w: calc(var(--box-h) * 1.1); }
+  .pdp__stage { --box-w: min(92cqw, 140cqh); --box-y: 50cqh; }
+  .pdp__stage--socks { --box-h: min(64cqh, 92cqw); --box-w: var(--box-h); }
 }
 .pdp__product {
   position: absolute;
