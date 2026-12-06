@@ -3149,6 +3149,35 @@ img {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
+/* the section's word (Offers, or whatever the dashboard sets), brushed on the wall at the
+   top centre in the same ink as the price; it prints in once, when the section comes into view.
+   Long words shrink to fit the width: --len is the number of letters. */
+.offers-title {
+  position: absolute;
+  left: 50%;
+  top: var(--rail);
+  z-index: 4;
+  margin: 0;
+  max-width: 92vw;
+  transform: translateX(-50%) rotate(-2deg);
+  font-family: var(--font-brush), 'Permanent Marker', cursive;
+  font-weight: 400;
+  font-size: min(clamp(40px, 6.6svh, 70px), calc(88vw / (var(--len) * 0.62)));
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  background: url(../img/ink.png) 0 0 / 256px 256px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.offers-block:not(.is-lit) .offers-title { opacity: 0; }
+.offers-block.is-lit .offers-title { animation: print-in 0.5s steps(5) both; }
+
 /* the offer, printed on the wall near the top */
 .wallprint--offer {
   top: calc(var(--rail) + var(--fx) + 2svh);
@@ -3223,12 +3252,14 @@ img {
   .offer-set--n2 { --w: 40vw; --gap: 6vw; }
   .offer-set--n3 { --w: 29vw; --gap: 3vw; }
   .wallprint--offer { width: 92vw; top: calc(var(--rail) + var(--fx) + 6svh); }
+  .offers-title { font-size: min(clamp(36px, 5.6svh, 50px), calc(88vw / (var(--len) * 0.62))); }
   .wallprint--offer .wallprint__price { font-size: clamp(40px, 7.4svh, 64px); }
   .offers-count { bottom: calc(46px + var(--page) - var(--screen)); }
   .stage--offers .arrow { top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .slot__item { animation: none; }
+  .offers-block.is-lit .offers-title { animation: none; }
 }
 
 /* =========================================================

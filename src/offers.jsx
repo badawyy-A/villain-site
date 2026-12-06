@@ -54,6 +54,9 @@ export function OffersSection({ onAddOffer, p = {} }) {
   // the offers picked in the dashboard, in its order; only those that are live
   const list = p.offers?.length ? p.offers.map((id) => OFFERS.find((o) => o.id === id)).filter(Boolean) : OFFERS
   const prints = p.prints ? PRINTS.filter((x) => p.prints.includes(x.id)) : PRINTS
+  // the word painted at the top, set in the dashboard (Offers, Opening offers, Black Friday offers…);
+  // empty paints nothing
+  const title = (p.title ?? 'Offers').trim()
   const [i, setI] = useState(0)
   const [lit, setLit] = useState(false)
   const box = useRef(null)
@@ -92,7 +95,13 @@ export function OffersSection({ onAddOffer, p = {} }) {
   return (
     <section ref={box} className={`offers-block${lit ? ' is-lit' : ''}`} aria-labelledby="offers-title">
       <div className="stage stage--offers" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel">
-        <h2 className="sr-only" id="offers-title">Offers</h2>
+        {title ? (
+          <h2 className="offers-title" id="offers-title" style={{ '--len': title.length }}>
+            {title}
+          </h2>
+        ) : (
+          <h2 className="sr-only" id="offers-title">Offers</h2>
+        )}
 
         <div className="room" aria-hidden="true">
           <img className="room__photo" src="img/room.webp" alt="" draggable="false" />
