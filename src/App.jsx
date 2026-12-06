@@ -253,18 +253,41 @@ const offerKey = (id) => `offer:${id}`
 function Cart({ cart, setCart, onClose }) {
   const [method, setMethod] = useState(PAYMENTS[0]?.id || '')
   // where the order goes: the customer's location from the phone, or an address they type
-  const [gps, setGps] = useState(null) // { lat, lng, arish }
+  // gps: { lat, lng, acc (metres), arish: true, false, or null when the fix is too rough to tell }
+  const [gps, setGps] = useState(null)
   const [typing, setTyping] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState('')
   const [address, setAddress] = useState('')
   const [zoneId, setZoneId] = useState('')
-  // until the dashboard has an Arish area, Arish orders show the shipping as to be confirmed
-  const zones = DELIVERY.zones.some(forArish) ? DELIVERY.zones : [...DELIVERY.zones, { id: 'arish', name: 'Arish', days: '', fee: null, local: true }]
-  const choices = gps ? zones.filter((z) => forArish(z) === gps.arish) : zones
-  const zone = choices.find((z) => z.id === zoneId) || (gps ? choices[0] || { id: 'outside', name: 'Outside Arish', days: '', fee: null } : null)
+  // typed in: governorate and city, then the address. egypt-areas.json holds Egypt's 27 governorates
+  // and 396 cities (public Tech-Labs egypt-governorates-and-cities-db), loaded only when needed
+  const [gov, setGov] = useState('')
+  const [city, setCity] = useState('')
+  const [areas, setAreas] = useState(null)
+  // delivery inside Arish is free: until the dashboard has an Arish area, Arish orders get that
+  const zones = DELIVERY.zones.some(forArish) ? DELIVERY.zones : [...DELIVERY.zones, { id: 'arish', name: 'Arish', days: '', fee: 0, local: true }]
+  const sure = gps && gps.arish !== null
+  const picking = Boolean(typing || (gps && !sure)) // no location, or one too rough to tell
+  const place = areas?.find((g) => g.en === gov)
+  const town = place?.cities.find((c) => c[0] === city)
+  const inArish = sure ? gps.arish : picking && city ? gov === 'North Sinai' && city === 'Arish' : null
+  const choices = inArish === null ? [] : zones.filter((z) => forArish(z) === inArish)
+  const zone =
+    inArish === null
+      ? null
+      : choices.find((z) => z.id === zoneId) ||
+        choices[0] || { id: inArish ? 'arish' : 'outside', name: inArish ? 'Arish' : 'Outside Arish', days: '', fee: inArish ? 0 : null }
   const fee = zone && zone.fee != null && zone.fee !== '' ? Number(zone.fee) : null
-  const located = Boolean(gps || (typing && zone && address.trim()))
+  const shipping = fee === 0 ? 'Free' : fee == null ? 'To confirm' : `EGP ${egp(fee)}`
+  useEffect(() => {
+    if (picking && !areas) import('./egypt-areas.json').then((m) => setAreas(m.default))
+  }, [picking, areas])
+  // a phone's GPS lands within metres; a laptop guesses from the network and can be kilometres off,
+  // so the map pin only goes with the order when the fix is close
+  const precise = gps && gps.acc <= 200
+  const located = Boolean(zone && address.trim())
+  const distance = (m) => (m >= 1000 ? `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km` : `${m} m`)
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -274,26 +297,49 @@ function Cart({ cart, setCart, onClose }) {
     }
     setLocating(true)
     setLocError('')
-    navigator.geolocation.getCurrentPosition(
+    // GPS sharpens over a few seconds: keep the closest fix, stop at 50 m or after 10 s
+    let best = null
+    let done = false
+    const stop = () => {
+      done = true
+      navigator.geolocation.clearWatch(watch)
+      clearTimeout(timer)
+      setLocating(false)
+    }
+    const finish = () => {
+      if (done) return
+      stop()
+      if (!best) {
+        setTyping(true)
+        setLocError('We couldn’t find your location. Type your address instead.')
+        return
+      }
+      const centre = { lat: Number(DELIVERY.local.lat) || ARISH.lat, lng: Number(DELIVERY.local.lng) || ARISH.lng }
+      const reach = Number(DELIVERY.local.km) || ARISH.km
+      const here = { lat: best.latitude, lng: best.longitude }
+      const d = kmBetween(here, centre)
+      const off = best.accuracy / 1000
+      // decided only when the whole circle the device might be in falls on one side
+      const arish = d + off <= reach ? true : d - off > reach ? false : null
+      setGps({ ...here, acc: Math.round(best.accuracy), arish })
+      setZoneId('')
+      setTyping(false)
+    }
+    const watch = navigator.geolocation.watchPosition(
       ({ coords }) => {
-        const centre = { lat: Number(DELIVERY.local.lat) || ARISH.lat, lng: Number(DELIVERY.local.lng) || ARISH.lng }
-        const here = { lat: coords.latitude, lng: coords.longitude }
-        setGps({ ...here, arish: kmBetween(here, centre) <= (Number(DELIVERY.local.km) || ARISH.km) })
-        setZoneId('')
-        setTyping(false)
-        setLocating(false)
+        if (!best || coords.accuracy < best.accuracy) best = coords
+        if (coords.accuracy <= 50) finish()
       },
       (err) => {
-        setLocating(false)
+        if (err.code !== 1) return finish()
+        if (done) return
+        stop()
         setTyping(true)
-        setLocError(
-          err.code === 1
-            ? 'Location is blocked for this site. Type your address instead.'
-            : 'We couldn’t find your location. Type your address instead.'
-        )
+        setLocError('Location is blocked for this site. Type your address instead.')
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
     )
+    const timer = setTimeout(finish, 10000)
   }
   const typeInstead = () => {
     setGps(null)
@@ -331,12 +377,12 @@ function Cart({ cart, setCart, onClose }) {
       return `${i + 1}. ${l.p.label}${l.size ? `, size ${l.size}` : ''} x${l.qty}: EGP ${egp(l.unit * l.qty)}`
     }),
     '',
-    `Deliver to: ${zone ? `${zone.name}${zone.days ? `, ${zone.days}` : ''}` : ''}`,
-    ...(gps ? [`Location: https://maps.google.com/?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`] : []),
+    `Deliver to: ${picking ? [town?.[0], gov].filter(Boolean).join(', ') : zone?.name || ''}${zone?.days ? ` (${zone.days})` : ''}`,
+    ...(precise ? [`Location (within ${distance(gps.acc)}): https://maps.google.com/?q=${gps.lat.toFixed(6)},${gps.lng.toFixed(6)}`] : []),
     ...(address.trim() ? [`Address: ${address.trim().replace(/\s*\n\s*/g, ', ')}`] : []),
     '',
     `Items: EGP ${egp(subtotal)}`,
-    `Shipping: ${fee == null ? 'to confirm' : `EGP ${egp(fee)}`}`,
+    `Shipping: ${fee === 0 ? 'free' : fee == null ? 'to confirm' : `EGP ${egp(fee)}`}`,
     `${fee == null ? 'Total before shipping' : 'Total'}: EGP ${egp(subtotal + (fee || 0))}`,
     ...(pay ? [`Pay with: ${pay.name}`] : []),
   ].join('\n')
@@ -376,6 +422,67 @@ function Cart({ cart, setCart, onClose }) {
   const pickOfferSize = (key, itemId, size) =>
     setCart((c) => ({ ...c, [key]: { ...c[key], sizes: { ...c[key].sizes, [itemId]: size } } }))
 
+  const placeFields = (
+    <>
+      <label className="cart__field">
+        <span>Governorate</span>
+        <select
+          value={gov}
+          disabled={!areas}
+          onChange={(e) => {
+            setGov(e.target.value)
+            setCity('')
+            setZoneId('')
+          }}
+        >
+          <option value="" disabled>{areas ? 'Choose' : 'Loading…'}</option>
+          {areas?.map((g) => (
+            <option key={g.en} value={g.en}>
+              {g.en} ({g.ar})
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="cart__field">
+        <span>City or area</span>
+        <select
+          value={city}
+          disabled={!place}
+          onChange={(e) => {
+            setCity(e.target.value)
+            setZoneId('')
+          }}
+        >
+          <option value="" disabled>Choose</option>
+          {place?.cities.map(([en, ar]) => (
+            <option key={en} value={en}>
+              {en} ({ar})
+            </option>
+          ))}
+          {place && <option value="other">Not in the list</option>}
+        </select>
+      </label>
+    </>
+  )
+  const zoneField = (
+    <label className="cart__field">
+      <span>Delivery</span>
+      <select value={zone?.id} onChange={(e) => setZoneId(e.target.value)}>
+        {choices.map((z) => (
+          <option key={z.id} value={z.id}>
+            {z.name}{z.days ? `, ${z.days}` : ''}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  const addressField = (
+    <label className="cart__field">
+      <span>{picking ? 'Address: street, building, floor, landmark' : 'Address: street, building, floor'}</span>
+      <textarea rows={picking ? 3 : 2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+    </label>
+  )
+
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -401,7 +508,7 @@ function Cart({ cart, setCart, onClose }) {
             </div>
             <div>
               <dt>{zone ? `Shipping, ${zone.name.replace(/^(Outside|Inside)\b/, (w) => w.toLowerCase())}` : 'Shipping'}</dt>
-              <dd>{!count ? '—' : !zone ? 'After your location' : fee == null ? 'To confirm' : `EGP ${egp(fee)}`}</dd>
+              <dd>{!count ? '—' : !zone ? 'After your address' : shipping}</dd>
             </div>
             <div className="cart__total">
               <dt>{count && zone && fee == null ? 'Total before shipping' : 'Total'}</dt>
@@ -417,48 +524,27 @@ function Cart({ cart, setCart, onClose }) {
               <div className="cart__pinned">
                 <PinIcon />
                 <span className="cart__pinnedText">
-                  <span className="cart__pinnedName">{gps.arish ? 'In Arish' : 'Outside Arish'}</span>
-                  <span className="cart__pinnedNote">{zone?.days ? `Arrives in ${zone.days}. ` : ''}Your map pin goes with the order.</span>
+                  <span className="cart__pinnedName">{gps.arish === null ? 'Inside or outside Arish?' : gps.arish ? 'In Arish' : 'Outside Arish'}</span>
+                  <span className="cart__pinnedNote">
+                    {precise
+                      ? `Accurate to about ${distance(gps.acc)}. Your map pin goes with the order.`
+                      : `Your device only gave a rough location (about ${distance(gps.acc)} off), so no map pin is sent.`}
+                  </span>
                 </span>
                 <button className="cart__link" onClick={typeInstead}>
                   Change
                 </button>
               </div>
-              {choices.length > 1 && (
-                <label className="cart__field">
-                  <span>Area</span>
-                  <select value={zone?.id} onChange={(e) => setZoneId(e.target.value)}>
-                    {choices.map((z) => (
-                      <option key={z.id} value={z.id}>
-                        {z.name}{z.days ? `, ${z.days}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label className="cart__field">
-                <span>Building, floor, landmark (optional)</span>
-                <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="address-line2" />
-              </label>
+              {!sure && placeFields}
+              {choices.length > 1 && zoneField}
+              {addressField}
             </>
           ) : typing ? (
             <>
               {locError && <p className="cart__note cart__note--inline">{locError}</p>}
-              <label className="cart__field">
-                <span>Area</span>
-                <select value={zone?.id || ''} onChange={(e) => setZoneId(e.target.value)}>
-                  {!zone && <option value="" disabled>Choose</option>}
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {z.name}{z.days ? `, ${z.days}` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="cart__field">
-                <span>Address: street, building, floor, landmark</span>
-                <textarea rows={3} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
-              </label>
+              {placeFields}
+              {choices.length > 1 && zoneField}
+              {addressField}
               <button className="cart__link" onClick={locate} disabled={locating}>
                 {locating ? 'Finding you…' : 'Use my location instead'}
               </button>
@@ -503,7 +589,15 @@ function Cart({ cart, setCart, onClose }) {
         </a>
         {missing && (unsized || !located) ? (
           <p className="cart__note cart__note--error" role="alert">
-            {unsized ? 'Pick a size for every item first.' : 'Add where we deliver: use your location or type your address.'}
+            {unsized
+              ? 'Pick a size for every item first.'
+              : !gps && !typing
+                ? 'Add where we deliver: use your location or type your address.'
+                : picking && !gov
+                  ? 'Choose your governorate.'
+                  : picking && !city
+                    ? 'Choose your city or area.'
+                    : 'Write your address: street, building, floor.'}
           </p>
         ) : (
           count > 0 && (
