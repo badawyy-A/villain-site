@@ -316,7 +316,7 @@ export function AuthDialog({ start = 'signin', onClose }) {
                 Change email
               </button>
             </div>
-            <p className="auth__fine">Can’t see it? Look in Spam or Promotions. The code works for one hour.</p>
+            <p className="auth__fine">Can’t see it? Look in Spam or Promotions. The code works for 10 minutes.</p>
           </div>
         )}
 
