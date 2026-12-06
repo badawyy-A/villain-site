@@ -1,4 +1,14 @@
-name: Deploy to GitHub Pages
+name: Deploy
+
+# Builds the site on every push to main and puts it on:
+#   - GitHub Pages, the preview (badawyy-a.github.io/villain-site)
+#   - Cloudflare Pages, the real store, once its secrets are added
+# Repository secrets (Settings, Secrets and variables, Actions):
+#   SUPABASE_URL              https://<project>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  sb_publishable_... (public by design; never the secret key)
+#   CLOUDFLARE_API_TOKEN      a token with Account, Cloudflare Pages, Edit
+#   CLOUDFLARE_ACCOUNT_ID     from the Cloudflare dashboard
+# Without the Supabase secrets the site shows the content it was built with.
 
 on:
   push:
@@ -17,6 +27,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +38,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -39,3 +56,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'velen-store' }}
+    steps:
+      - name: Check the Cloudflare secrets
+        id: check
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Cloudflare secrets yet, so only the GitHub Pages preview is updated."
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.ready == 'yes'
+        with:
+          name: site
+          path: dist
+      - name: Create the Pages project the first time
+        if: steps.check.outputs.ready == 'yes'
+        run: npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main || echo "The project is already there."
+      - name: Deploy to Cloudflare Pages
+        if: steps.check.outputs.ready == 'yes'
+        run: npx --yes wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
