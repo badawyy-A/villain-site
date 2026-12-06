@@ -63,7 +63,9 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'velen-store' }}
+      # The project name becomes the address (villain-footwear.pages.dev) and
+      # Cloudflare can't rename it later, so set it before the first deploy.
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'villain-footwear' }}
     steps:
       - name: Check the Cloudflare secrets
         id: check
